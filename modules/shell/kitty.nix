@@ -6,10 +6,15 @@
       pkgs,
       ...
     }:
-    {
-      options.custom.home.kitty.enable = lib.mkEnableOption "home.kitty";
+    let
+      ssh-alias = lib.mkIf config.custom.home.zsh.enable {
+        files.".zshrc".text = # bash
+          ''
+            alias ssh="kitten ssh"
+          '';
+      };
 
-      config = lib.mkIf config.custom.home.kitty.enable {
+      default-config = {
         packages = [ pkgs.kitty ];
         xdg.config.files."kitty/kitty.conf".text = # kitty
           ''
@@ -46,5 +51,15 @@
             confirm_os_window_close 2
           '';
       };
+    in
+    {
+      options.custom.home.kitty.enable = lib.mkEnableOption "home.kitty";
+
+      config = lib.mkIf config.custom.home.kitty.enable (
+        lib.mkMerge [
+          ssh-alias
+          default-config
+        ]
+      );
     };
 }
