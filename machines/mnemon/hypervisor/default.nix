@@ -1,6 +1,7 @@
 {
-  flake.nixosMachineModules.mnemon-hypervisor = {
+  flake.nixosMachineModules.mnemon-hypervisor = { extras, ... }: {
     imports = [
+      extras.nixvirt.nixosModules.default
       ./_networking.nix
       ./_guests/haos
     ];
@@ -10,7 +11,7 @@
     # local guest modules (e.g. ./_guests/services), not mnemon-base hardware.
     # Choose autostart explicitly once the guests are ready.
 
-    # TODO: Add libvirt and nixvirt for HAOS. Keep the host's admin account
-    # separate from VM service accounts and guest accounts.
+    virtualisation.libvirt.enable = true;
+    virtualisation.libvirtd.qemu.runAsRoot = false;
   };
 }
