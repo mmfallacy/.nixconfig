@@ -1,7 +1,7 @@
 { lib, ... }:
 let
   ethernet = {
-    name = "lan0";
+    name = "eno1";
     mac = "74:46:a0:a6:c4:9f";
   };
 
@@ -15,15 +15,6 @@ in
   networking.useNetworkd = true;
   networking.useDHCP = false;
   services.resolved.enable = true;
-
-  systemd.network.links."10-lan" = {
-    matchConfig.PermanentMACAddress = ethernet.mac;
-    linkConfig = {
-      Name = ethernet.name;
-      MACAddressPolicy = "none";
-      MACAddress = ethernet.mac;
-    };
-  };
 
   systemd.network.networks."10-lan" = {
     matchConfig.Name = ethernet.name;
