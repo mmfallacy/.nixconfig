@@ -1,5 +1,6 @@
 {
   imports = [
+    ./domain.nix
     ./image.nix
   ];
 
