@@ -49,6 +49,25 @@
               "uci set firewall.aegis_mnemon_ssh.target='ACCEPT'"
             ];
 
+        allowAegisHomeAssistant =
+          let
+            haos = lib.findFirst (entry: entry.name == "haos") null dhcpEntries;
+          in
+          if haos == null then
+            lib.warn "Rune: haos is missing from dhcpEntries; skipping Home Assistant access from Aegis" [ ]
+          else
+            [
+              "uci set firewall.aegis_haos=rule"
+              "uci set firewall.aegis_haos.name='Allow-Aegis-Home-Assistant'"
+              "uci set firewall.aegis_haos.src='lan'"
+              "uci set firewall.aegis_haos.dest='rune'"
+              "uci set firewall.aegis_haos.dest_ip='${haos.ip}'"
+              "uci set firewall.aegis_haos.dest_port='80'"
+              "uci set firewall.aegis_haos.proto='tcp'"
+              "uci set firewall.aegis_haos.family='ipv4'"
+              "uci set firewall.aegis_haos.target='ACCEPT'"
+            ];
+
         allowMnemonRouterManagement =
           let
             mnemon = lib.findFirst (entry: entry.name == "mnemon") null dhcpEntries;
@@ -81,6 +100,7 @@
         allowDNS
         allowDHCP
         allowAegisSSHToMnemon
+        allowAegisHomeAssistant
         allowMnemonRouterManagement
 
         "uci commit firewall"
