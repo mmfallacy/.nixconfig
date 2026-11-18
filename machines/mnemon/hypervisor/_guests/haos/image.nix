@@ -1,7 +1,49 @@
+{ pkgs, ... }:
+let
+  version = "18.4";
+  haosImage = pkgs.fetchurl {
+    url = "https://github.com/home-assistant/operating-system/releases/download/${version}/haos_ova-${version}.qcow2.xz";
+    hash = "sha256-dW7EhbGxUwmcpT6Ipe69Y6gB1Wt5Gv5cbWPvlKNdwC0=";
+  };
+
+  stateDirectory = "haos";
+  disk = {
+    path = "/var/lib/${stateDirectory}/haos.qcow2";
+    size = "32G";
+  };
+in
 {
-  # TODO: Pin the official HAOS QCOW2 bootstrap image and its hash.
-  # Provision a writable copy once, only if the destination does not exist
-  # (for example /var/lib/libvirt/images/haos.qcow2).
-  # Never replace the running disk on rebuild: HAOS updates it in place.
-  # Plan off-host Home Assistant backups separately from bootstrap provisioning.
+  systemd.services.haos-image = {
+    description = "Provision the initial Home Assistant OS disk";
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      User = "qemu-libvirtd";
+      Group = "qemu-libvirtd";
+      StateDirectory = stateDirectory;
+      StateDirectoryMode = "0750";
+      UMask = "0077";
+    };
+
+    path = [
+      pkgs.coreutils
+      pkgs.qemu-utils
+      pkgs.xz
+    ];
+
+    script = ''
+      if [ -e "${disk.path}" ]; then
+        exit 0
+      fi
+
+      temporaryDisk=$(mktemp "${disk.path}.XXXXXX")
+      trap 'rm -f "$temporaryDisk"' EXIT
+
+      xz --decompress --stdout "${haosImage}" > "$temporaryDisk"
+      qemu-img resize -f qcow2 "$temporaryDisk" "${disk.size}"
+      qemu-img check -f qcow2 "$temporaryDisk"
+
+      ln "$temporaryDisk" "${disk.path}"
+    '';
+  };
 }
