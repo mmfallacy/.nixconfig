@@ -15,6 +15,11 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
+    nixvirt = {
+      url = "https://github.com/AshleyYakeley/NixVirt/archive/refs/heads/master.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     hjem = {
       url = "github:feel-co/hjem";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -97,6 +102,7 @@
             niri
             noctalia
             mango
+            nixvirt
             openwrt-nix
             ;
           mypkgs = self.packages.${system};
