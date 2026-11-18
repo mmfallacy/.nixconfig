@@ -1,16 +1,14 @@
 { pkgs, ... }:
 let
+  storage = import ./storage.nix;
+  inherit (storage) stateDirectory disk;
+
   version = "18.4";
   haosImage = pkgs.fetchurl {
     url = "https://github.com/home-assistant/operating-system/releases/download/${version}/haos_ova-${version}.qcow2.xz";
     hash = "sha256-dW7EhbGxUwmcpT6Ipe69Y6gB1Wt5Gv5cbWPvlKNdwC0=";
   };
 
-  stateDirectory = "haos";
-  disk = {
-    path = "/var/lib/${stateDirectory}/haos.qcow2";
-    size = "32G";
-  };
 in
 {
   systemd.services.haos-image = {
