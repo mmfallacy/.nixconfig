@@ -1,6 +1,60 @@
+{ lib, ... }:
+let
+  ethernet = {
+    name = "lan0";
+    mac = "74:46:a0:a6:c4:9f";
+  };
+
+  bridge = {
+    name = "br0";
+    mac = ethernet.mac;
+  };
+in
 {
-  # TODO: Define host-owned bridges, addressing, forwarding, and firewall policy.
-  # Start NixOS service guests on a private bridge with NAT if appropriate.
-  # Attach HAOS to a LAN bridge for discovery after choosing the physical NIC.
-  # Preserve host SSH access independently of guest availability.
+  networking.networkmanager.enable = lib.mkForce false;
+  networking.useNetworkd = true;
+  networking.useDHCP = false;
+  services.resolved.enable = true;
+
+  systemd.network.links."10-lan" = {
+    matchConfig.PermanentMACAddress = ethernet.mac;
+    linkConfig = {
+      Name = ethernet.name;
+      MACAddressPolicy = "none";
+      MACAddress = ethernet.mac;
+    };
+  };
+
+  systemd.network.networks."10-lan" = {
+    matchConfig.Name = ethernet.name;
+    networkConfig = {
+      Bridge = bridge.name;
+      DHCP = "no";
+      LinkLocalAddressing = "no";
+      IPv6AcceptRA = false;
+    };
+    linkConfig.RequiredForOnline = "enslaved";
+  };
+
+  systemd.network.netdevs."20-iot" = {
+    netdevConfig = {
+      Kind = "bridge";
+      Name = bridge.name;
+      MACAddress = bridge.mac;
+    };
+  };
+
+  systemd.network.networks."20-iot" = {
+    matchConfig.Name = bridge.name;
+    networkConfig = {
+      DHCP = "ipv4";
+      LinkLocalAddressing = "no";
+      IPv6AcceptRA = false;
+    };
+    dhcpV4Config.ClientIdentifier = "mac";
+    linkConfig = {
+      RequiredForOnline = "routable";
+      RequiredFamilyForOnline = "ipv4";
+    };
+  };
 }
