@@ -34,6 +34,21 @@ let
       bus = "virtio";
     };
   };
+  configDiskSource = import ./config-disk.nix { inherit pkgs; };
+  configDisk = {
+    type = "file";
+    device = "disk";
+    driver = {
+      name = "qemu";
+      type = "raw";
+    };
+    source.file = toString configDiskSource;
+    target = {
+      dev = "vdb";
+      bus = "virtio";
+    };
+    readonly = true;
+  };
 
   networkInterface = {
     type = "bridge";
@@ -68,7 +83,10 @@ let
 
     devices = {
       emulator = "${pkgs.qemu_kvm}/bin/qemu-system-x86_64";
-      disk = systemDisk;
+      disk = [
+        systemDisk
+        configDisk
+      ];
       interface = networkInterface;
       channel = guestAgent;
       serial = {
