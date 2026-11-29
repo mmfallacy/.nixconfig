@@ -34,7 +34,7 @@ let
       bus = "virtio";
     };
   };
-  configDiskSource = import ./config-disk.nix { inherit pkgs; };
+  configDiskSource = import ./supervisor/config-disk.nix { inherit pkgs; };
   configDisk = {
     type = "file";
     device = "disk";

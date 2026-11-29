@@ -12,6 +12,6 @@ pkgs.runCommand "haos-config.img"
   ''
     truncate -s 16M "$out"
     mkfs.vfat --invariant -n CONFIG "$out"
-    mcopy -i "$out" ${./haos-dedicated.pub} ::authorized_keys
-    mtype -i "$out" ::authorized_keys | cmp ${./haos-dedicated.pub} -
+    mcopy -i "$out" ${../haos-dedicated.pub} ::authorized_keys
+    mtype -i "$out" ::authorized_keys | cmp ${../haos-dedicated.pub} -
   ''
