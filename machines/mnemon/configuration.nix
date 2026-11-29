@@ -6,7 +6,7 @@
         "core"
         "nix"
         "mango"
-	"systemd-boot"
+        "systemd-boot"
         "locale-en-PH"
         "weston"
         "nh"
@@ -14,7 +14,10 @@
         "clipsync"
       ];
 
-      environment.systemPackages = [ pkgs.age ];
+      environment.systemPackages = with pkgs; [
+        age
+        rsync
+      ];
 
       services.openssh = {
         enable = true;
