@@ -8,6 +8,8 @@ pkgs.mkShellNoCC {
     with pkgs;
     [
       nh
+      age
+      rsync
     ]
     ++ extraPkgs;
 }

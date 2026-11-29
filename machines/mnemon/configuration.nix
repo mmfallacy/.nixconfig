@@ -1,6 +1,6 @@
 {
   flake.nixosMachineModules.mnemon-base =
-    { lib, ... }:
+    { lib, pkgs, ... }:
     {
       custom.quickenable.system.modules = [
         "core"
@@ -13,6 +13,8 @@
         "ly"
         "clipsync"
       ];
+
+      environment.systemPackages = [ pkgs.age ];
 
       services.openssh = {
         enable = true;
