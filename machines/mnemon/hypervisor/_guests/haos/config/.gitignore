@@ -1,0 +1,15 @@
+# Credentials and internal state
+secrets.yaml
+.storage/
+.cloud/
+.HA_VERSION
+.ha_run.lock
+
+# Databases, logs, backups, and generated files
+*.db
+*.db-*
+*.log
+*.log.*
+backups/
+tts/
+__pycache__/
