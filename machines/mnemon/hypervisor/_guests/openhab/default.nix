@@ -22,12 +22,12 @@
       # openHAB 5.2.5-debian stable
       image = "docker.io/openhab/openhab@sha256:78bb11484098841c7a58fe101507b423d007ca0d17623dd2eea8fa26816a0f81";
       autoStart = true;
+      extraOptions = [ "--tz=local" ];
       environment = {
         USER_ID = "9001";
         GROUP_ID = "9001";
       };
       volumes = [
-        "/etc/localtime:/etc/localtime:ro"
         "/var/lib/openhab/conf:/openhab/conf"
         "/var/lib/openhab/userdata:/openhab/userdata"
         "/var/lib/openhab/addons:/openhab/addons"

@@ -19,6 +19,8 @@
         rsync
       ];
 
+      time.timeZone = "Asia/Manila";
+
       services.openssh = {
         enable = true;
         openFirewall = true;
