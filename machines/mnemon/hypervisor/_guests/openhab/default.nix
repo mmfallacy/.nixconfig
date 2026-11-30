@@ -22,10 +22,16 @@
       # openHAB 5.2.5-debian stable
       image = "docker.io/openhab/openhab@sha256:78bb11484098841c7a58fe101507b423d007ca0d17623dd2eea8fa26816a0f81";
       autoStart = true;
-      extraOptions = [ "--tz=local" ];
+      extraOptions = [
+        "--no-healthcheck"
+        "--tz=local"
+        # Let the non-root application bind port 80 inside its network namespace.
+        "--sysctl=net.ipv4.ip_unprivileged_port_start=80"
+      ];
       environment = {
         USER_ID = "9001";
         GROUP_ID = "9001";
+        OPENHAB_HTTP_PORT = "80";
       };
       volumes = [
         "/var/lib/openhab/conf:/openhab/conf"
