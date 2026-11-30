@@ -4,15 +4,29 @@
       let
         dhcpEntries = import ./dhcp/_entries.nix;
         haos = lib.findFirst (entry: entry.name == "haos") null dhcpEntries;
+        openhab = lib.findFirst (entry: entry.name == "openhab") null dhcpEntries;
       in
-      if haos == null then
-        lib.warn "Rune: haos is missing from dhcpEntries; skipping mnemon-haos.internal DNS" [ ]
-      else
-        [
-          "uci set dhcp.mnemon_haos_internal=domain"
-          "uci set dhcp.mnemon_haos_internal.name='mnemon-haos.internal'"
-          "uci set dhcp.mnemon_haos_internal.ip='${haos.ip}'"
-          "uci commit dhcp"
-        ];
+      (
+        if haos == null then
+          lib.warn "Rune: haos is missing from dhcpEntries; skipping mnemon-haos.internal DNS" [ ]
+        else
+          [
+            "uci set dhcp.mnemon_haos_internal=domain"
+            "uci set dhcp.mnemon_haos_internal.name='mnemon-haos.internal'"
+            "uci set dhcp.mnemon_haos_internal.ip='${haos.ip}'"
+            "uci commit dhcp"
+          ]
+      )
+      ++ (
+        if openhab == null then
+          lib.warn "Rune: openhab is missing from dhcpEntries; skipping mnemon-openhab.internal DNS" [ ]
+        else
+          [
+            "uci set dhcp.mnemon_openhab_internal=domain"
+            "uci set dhcp.mnemon_openhab_internal.name='mnemon-openhab.internal'"
+            "uci set dhcp.mnemon_openhab_internal.ip='${openhab.ip}'"
+            "uci commit dhcp"
+          ]
+      );
   };
 }

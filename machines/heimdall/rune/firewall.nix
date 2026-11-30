@@ -87,6 +87,24 @@
               "uci set firewall.rune_mnemon_management.family='ipv4'"
               "uci set firewall.rune_mnemon_management.target='ACCEPT'"
             ];
+
+        allowAegisOpenhab =
+          let
+            openhab = lib.findFirst (entry: entry.name == "openhab") (
+              throw "Rune: openhab is missing from dhcpEntries"
+            ) dhcpEntries;
+          in
+          [
+            "uci set firewall.aegis_openhab=rule"
+            "uci set firewall.aegis_openhab.name='Allow-Aegis-openHAB'"
+            "uci set firewall.aegis_openhab.src='lan'"
+            "uci set firewall.aegis_openhab.dest='rune'"
+            "uci set firewall.aegis_openhab.dest_ip='${openhab.ip}'"
+            "uci set firewall.aegis_openhab.dest_port='8080 8443'"
+            "uci set firewall.aegis_openhab.proto='tcp'"
+            "uci set firewall.aegis_openhab.family='ipv4'"
+            "uci set firewall.aegis_openhab.target='ACCEPT'"
+          ];
       in
       lib.flatten [
         "uci set firewall.rune=zone"
@@ -101,6 +119,7 @@
         allowDHCP
         allowAegisSSHToMnemon
         allowAegisHomeAssistant
+        allowAegisOpenhab
         allowMnemonRouterManagement
 
         "uci commit firewall"
