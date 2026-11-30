@@ -51,6 +51,8 @@
     nixnvim.url = "github:mmfallacy/.nixnvim/main";
     openwrt-nix = {
       url = "github:lonerOrz/openwrt-nix";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.flake-parts.follows = "flake-parts";
       flake = false;
     };
 
