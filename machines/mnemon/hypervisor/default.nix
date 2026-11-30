@@ -2,7 +2,7 @@
   flake.nixosMachineModules.mnemon-hypervisor = { extras, ... }: {
     imports = [
       extras.nixvirt.nixosModules.default
-      ./_networking.nix
+      ./_networking
       ./_guests/haos
     ];
 
