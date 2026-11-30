@@ -1,54 +1,84 @@
 { pkgs, lib, ... }:
-{
-  systemd.sockets.netavark-dhcp-proxy = {
-    description = "Netavark DHCP proxy socket";
-    wantedBy = [ "sockets.target" ];
-    socketConfig = {
-      ListenStream = "/run/podman/nv-proxy.sock";
-      SocketMode = "0660";
-    };
-  };
-
-  systemd.services.netavark-dhcp-proxy = {
-    description = "Netavark DHCP proxy service";
-    requires = [ "netavark-dhcp-proxy.socket" ];
-    after = [ "netavark-dhcp-proxy.socket" ];
-    unitConfig.StartLimitIntervalSec = 0;
-    serviceConfig = {
-      Type = "exec";
-      ExecStart = "${pkgs.netavark}/bin/netavark dhcp-proxy -a 30";
-    };
-  };
-
-  systemd.services.container-lan-network = {
-    description = "Attach the shared container network to the Rune LAN";
-    requires = [ "sys-subsystem-net-devices-br0.device" ];
-    wants = [ "network-online.target" ];
-    after = [
-      "sys-subsystem-net-devices-br0.device"
-      "network-online.target"
+let
+  createNetwork = pkgs.writeShellApplication {
+    name = "create-container-network";
+    runtimeInputs = [
+      pkgs.iproute2
+      pkgs.jq
+      pkgs.systemd
+      pkgs.podman
     ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-      ExecStop = "${lib.getExe pkgs.podman} network rm rune-lan";
-    };
-    path = [ pkgs.podman ];
-    script = ''
-      # Recreate only this managed network so IPAM changes take effect.
-      # Without --force, removal fails safely if a container still uses it.
-      if podman network exists rune-lan; then
-        podman network rm rune-lan
+    text = ''
+      bridge=$1
+      network=$2
+
+      subnet=$(ip -json -4 route show dev "$bridge" scope link proto kernel | jq -er '
+        [.[] | select(.dst != "default") | .dst] | unique |
+        if length == 1 then .[0]
+        else error("Expected exactly one connected IPv4 subnet on the bridge")
+        end
+      ')
+
+      gateway=$(ip -json -4 route show default dev "$bridge" | jq -er '
+        [.[] | .gateway // empty] | unique |
+        if length == 1 then .[0]
+        else error("Expected exactly one IPv4 gateway on the bridge")
+        end
+      ')
+
+      dns=$(resolvectl dns "$bridge")
+      dns=''${dns//$'\n'/ }
+      read -r -a dnsServers <<< "''${dns#*:}"
+      if ((''${#dnsServers[@]} == 0)); then
+        echo "No upstream DNS servers configured on $bridge" >&2
+        exit 1
+      fi
+
+      dnsOptions=()
+      for server in "''${dnsServers[@]}"; do
+        dnsOptions+=(--dns "$server")
+      done
+
+      if podman network exists "$network"; then
+        podman network rm "$network"
       fi
 
       podman network create \
         --driver bridge \
-        --interface-name br0 \
+        --interface-name "$bridge" \
         --opt mode=unmanaged \
-        --ipam-driver dhcp \
-        --disable-dns \
-        --dns 192.168.20.1 \
-        rune-lan
+        --ipam-driver host-local \
+        --subnet "$subnet" \
+        --gateway "$gateway" \
+        "''${dnsOptions[@]}" \
+        "$network"
     '';
+  };
+in
+{
+  # Aardvark listens on the host-owned LAN bridge in unmanaged mode.
+  networking.firewall.interfaces.br0 = {
+    allowedTCPPorts = [ 53 ];
+    allowedUDPPorts = [ 53 ];
+  };
+
+  systemd.services.container-lan-network = {
+    description = "Attach the shared container network to the host LAN";
+    requires = [
+      "sys-subsystem-net-devices-br0.device"
+      "systemd-resolved.service"
+    ];
+    wants = [ "network-online.target" ];
+    after = [
+      "sys-subsystem-net-devices-br0.device"
+      "network-online.target"
+      "systemd-resolved.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${lib.getExe createNetwork} br0 rune-lan";
+      ExecStop = "${lib.getExe pkgs.podman} network rm rune-lan";
+    };
   };
 }
