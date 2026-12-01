@@ -1,5 +1,6 @@
 {
   imports = [
+    ./cctv
     ./image.nix
     ./login
     ./networking.nix
