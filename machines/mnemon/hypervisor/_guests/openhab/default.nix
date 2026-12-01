@@ -1,6 +1,6 @@
 {
   imports = [
-    ./admin.nix
+    ./login
     ./networking.nix
   ];
 
