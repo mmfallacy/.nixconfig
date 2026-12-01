@@ -9,6 +9,7 @@ pkgs.mkShellNoCC {
     [
       nh
       age
+      python3
       rsync
     ]
     ++ extraPkgs;

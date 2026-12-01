@@ -1,5 +1,8 @@
 {
-  imports = [ ./networking.nix ];
+  imports = [
+    ./admin.nix
+    ./networking.nix
+  ];
 
   users.groups.openhab.gid = 9001;
   users.users.openhab = {
