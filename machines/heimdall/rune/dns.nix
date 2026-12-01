@@ -2,7 +2,7 @@
   flake.nuciConfigs.heimdall = { lib, ... }: {
     uci.rawUci =
       let
-        dhcpEntries = import ./dhcp/_entries.nix;
+        dhcpEntries = import ./dhcp/_services.nix;
         haos = lib.findFirst (entry: entry.name == "haos") null dhcpEntries;
         openhab = lib.findFirst (entry: entry.name == "openhab") null dhcpEntries;
       in

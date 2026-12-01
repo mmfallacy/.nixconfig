@@ -1,5 +1,4 @@
 [
-  # TODO: should I put this as flake.constants?
   {
     name = "mnemon";
     mac = "74:46:a0:a6:c4:9f";

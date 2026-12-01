@@ -2,7 +2,7 @@
   flake.nuciConfigs.heimdall = { lib, ... }: {
     uci.rawUci =
       let
-        dhcpEntries = import ./dhcp/_entries.nix;
+        dhcpEntries = import ./dhcp/_services.nix;
 
         forwarding = [
           "uci set firewall.rune_wan=forwarding"
