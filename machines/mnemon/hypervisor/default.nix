@@ -3,7 +3,6 @@
     imports = [
       extras.nixvirt.nixosModules.default
       ./_networking
-      ./_guests/haos
       ./_guests/openhab
     ];
 
