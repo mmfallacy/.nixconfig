@@ -8,12 +8,15 @@
         ];
         reservations = lib.concatMap (
           { name, mac, ip }:
+          let
+            section = lib.replaceStrings [ "-" ] [ "_" ] name;
+          in
           [
-            "uci set dhcp.${name}=host"
-            "uci set dhcp.${name}.name='${name}'"
-            "uci set dhcp.${name}.mac='${mac}'"
-            "uci set dhcp.${name}.ip='${ip}'"
-            "uci set dhcp.${name}.dns='1'"
+            "uci set dhcp.${section}=host"
+            "uci set dhcp.${section}.name='${name}'"
+            "uci set dhcp.${section}.mac='${mac}'"
+            "uci set dhcp.${section}.ip='${ip}'"
+            "uci set dhcp.${section}.dns='1'"
           ]
         ) entries;
       in
