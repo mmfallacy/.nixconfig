@@ -1,5 +1,6 @@
 {
   imports = [
+    ./image.nix
     ./login
     ./networking.nix
   ];
@@ -22,8 +23,6 @@
   virtualisation.oci-containers = {
     backend = "podman";
     containers.openhab = {
-      # openHAB 5.2.5-debian stable
-      image = "docker.io/openhab/openhab@sha256:78bb11484098841c7a58fe101507b423d007ca0d17623dd2eea8fa26816a0f81";
       autoStart = true;
       extraOptions = [
         "--no-healthcheck"
