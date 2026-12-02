@@ -3,6 +3,7 @@
     imports = [
       extras.nixvirt.nixosModules.default
       ./_networking
+      ./_guests/frigate
       ./_guests/openhab
     ];
 
