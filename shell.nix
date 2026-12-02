@@ -9,6 +9,7 @@ pkgs.mkShellNoCC {
     [
       nh
       age
+      just
       python3
       rsync
     ]
