@@ -1,7 +1,11 @@
 let
   name = "cam-living-room-tv";
-  # Reuse the temporary credentials until runtime secret handling is introduced.
-  connection = (import ../../openhab/cctv/living-room-tv.nix).config;
+  # Temporary credentials: visible in the source and generated Nix store config.
+  connection = {
+    ipAddress = "192.168.20.21";
+    username = "cam-living-room-tv";
+    password = "Unleash-Empathic-Giveaway5";
+  };
 in
 {
   inherit name;

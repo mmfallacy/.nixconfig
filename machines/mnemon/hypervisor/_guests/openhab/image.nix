@@ -10,14 +10,14 @@ let
     name = "openhab-extra-packages";
     pathsToLink = [ "/bin" ];
     extraPrefix = "/usr/local";
-    paths = [ pkgs.ffmpeg-headless ];
+    paths = [ ];
   };
 in
 {
   virtualisation.oci-containers.containers.openhab = {
-    image = "openhab-with-ffmpeg:5.2.5";
+    image = "openhab-local:5.2.5";
     imageFile = pkgs.dockerTools.buildLayeredImage {
-      name = "openhab-with-ffmpeg";
+      name = "openhab-local";
       tag = "5.2.5";
       fromImage = baseImage;
       contents = [ extraPackages ];
