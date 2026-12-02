@@ -7,7 +7,7 @@ push-heimdall:
 
 # Build locally and deploy to Mnemon over SSH.
 rebuild-mnemon:
-    nh os switch . --hostname mnemon --target-host mmfallacy@192.168.20.10
+    ssh -t mmfallacy@192.168.20.10 "NH_FLAKE=~/.nixconfig nh os switch"
 
 # Rebuild the current host from this flake.
 rebuild:
