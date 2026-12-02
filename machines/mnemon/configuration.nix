@@ -17,6 +17,7 @@
       environment.systemPackages = with pkgs; [
         age
         rsync
+        htop
       ];
 
       time.timeZone = "Asia/Manila";
