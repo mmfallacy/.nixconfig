@@ -3,6 +3,7 @@
   imports = [
     ./noblock.nix
     ./config.nix
+    ./networking.nix
   ];
 
   systemd.tmpfiles.rules = [

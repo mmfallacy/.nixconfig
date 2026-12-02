@@ -10,16 +10,19 @@ let
     snapshots.enabled = false;
 
     auth.enabled = true;
-    tls.enabled = true;
+    tls.enabled = false;
     networking.listen = {
       internal = "127.0.0.1:5000";
-      external = 8971;
+      external = 80;
     };
     go2rtc = {
       streams = { };
       api.listen = "127.0.0.1:1984";
       rtsp.listen = "127.0.0.1:8554";
-      webrtc.listen = "127.0.0.1:8555";
+      webrtc = {
+        listen = ":8555";
+        candidates = [ "192.168.20.13:8555" ];
+      };
     };
   };
 in

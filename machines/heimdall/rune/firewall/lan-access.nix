@@ -59,11 +59,40 @@
             "uci set firewall.aegis_openhab.family='ipv4'"
             "uci set firewall.aegis_openhab.target='ACCEPT'"
           ];
+
+        allowAegisFrigate =
+          let
+            frigate = lib.findFirst (
+              entry: entry.name == "frigate"
+            ) (throw "Rune: frigate is missing from dhcpEntries") dhcpEntries;
+          in
+          [
+            "uci set firewall.aegis_frigate=rule"
+            "uci set firewall.aegis_frigate.name='Allow-Aegis-Frigate'"
+            "uci set firewall.aegis_frigate.src='lan'"
+            "uci set firewall.aegis_frigate.dest='rune'"
+            "uci set firewall.aegis_frigate.dest_ip='${frigate.ip}'"
+            "uci set firewall.aegis_frigate.dest_port='80'"
+            "uci set firewall.aegis_frigate.proto='tcp'"
+            "uci set firewall.aegis_frigate.family='ipv4'"
+            "uci set firewall.aegis_frigate.target='ACCEPT'"
+
+            "uci set firewall.aegis_frigate_webrtc=rule"
+            "uci set firewall.aegis_frigate_webrtc.name='Allow-Aegis-Frigate-WebRTC'"
+            "uci set firewall.aegis_frigate_webrtc.src='lan'"
+            "uci set firewall.aegis_frigate_webrtc.dest='rune'"
+            "uci set firewall.aegis_frigate_webrtc.dest_ip='${frigate.ip}'"
+            "uci set firewall.aegis_frigate_webrtc.dest_port='8555'"
+            "uci set firewall.aegis_frigate_webrtc.proto='tcp udp'"
+            "uci set firewall.aegis_frigate_webrtc.family='ipv4'"
+            "uci set firewall.aegis_frigate_webrtc.target='ACCEPT'"
+          ];
       in
       lib.flatten [
         allowAegisSSHToMnemon
         allowAegisHomeAssistant
         allowAegisOpenhab
+        allowAegisFrigate
       ];
   };
 }
