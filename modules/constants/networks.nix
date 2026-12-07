@@ -11,7 +11,7 @@
     forge = {
       name = "forge";
       zone = "forge";
-      bridge = "br-forge";
+      bridge = "br-trunk";
       gateway = "192.168.20.1";
       netmask = "255.255.255.0";
       subnet = "192.168.20.0/24";
