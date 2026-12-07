@@ -5,6 +5,10 @@ in
 {
   flake.nuciConfigs.heimdall = {
     uci.rawUci = [
+      # Reserve LAN 1 for Forge
+      "uci add_list network.@device[0].ports='lan1'"
+      "uci del_list network.@device[0].ports='lan1'"
+
       "uci set network.forge_dev=device"
       "uci set network.forge_dev.name='${forge.bridge}'"
       "uci set network.forge_dev.type='bridge'"
