@@ -24,7 +24,7 @@
         '';
       xdg.config.files."mango/binds.conf".text = ''
         # Added for minima-nixos-qemu-wsl
-        bind=SUPER,d,spawn,unfocus
+        bind=ALT,Tab,spawn,unfocus
       '';
 
       custom.home.unfocus = {
