@@ -2,6 +2,7 @@
 let
   inherit (lib) mkOption;
   inherit (lib.types)
+    anything
     attrsOf
     deferredModule
     lazyAttrsOf
@@ -10,6 +11,12 @@ let
 in
 {
   options.flake = {
+    constants = mkOption {
+      type = lazyAttrsOf anything;
+      default = { };
+      description = "Shared constants available to flake-parts modules via config.flake.constants";
+    };
+
     # Previously, machine modules are within nixosModules prefixed with "machine-"
     # Since all.nix dynamically imports all modules to place in scope, all machine
     # modules are unintentionally evaluated as they are not gated by an enabled option.
