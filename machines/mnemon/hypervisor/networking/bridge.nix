@@ -1,14 +1,18 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants.hosts) mnemon;
+in
 {
   flake.nixosMachineModules.mnemon-hypervisor =
     { lib, ... }:
     let
       ethernet = {
-        name = "eno1";
-        mac = "74:46:a0:a6:c4:9f";
+        name = mnemon.networking.interface;
+        mac = mnemon.mac;
       };
 
       bridge = {
-        name = "br0";
+        name = mnemon.networking.bridge;
         mac = ethernet.mac;
       };
     in

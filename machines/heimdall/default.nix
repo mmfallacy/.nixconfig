@@ -1,6 +1,6 @@
 { config, mkExtras, ... }:
 let
-  machine = "heimdall";
+  machine = config.flake.constants.hosts.heimdall.name;
 in
 {
   perSystem =

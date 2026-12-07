@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ config, lib, ... }:
 let
-  ssid = "Heimdall-Aegis";
+  inherit (config.flake.constants.networks) aegis;
   wifiPassword = "Tucking6-Onscreen7";
 in
 {
@@ -10,11 +10,11 @@ in
     uci.settings.usteer.usteer = [
       {
         _type = "usteer";
-        network = "lan";
+        network = aegis.name;
         roam_scan_snr = -65;
         signal_diff_threshold = 8;
         band_steering_interval = 120000;
-        ssid_list = [ ssid ];
+        ssid_list = [ aegis.ssid ];
       }
     ];
 
@@ -32,9 +32,9 @@ in
             "uci set wireless.${iface}.device='${radio}'"
             "uci set wireless.${iface}.disabled='0'"
             "uci set wireless.${iface}.hidden='1'"
-            "uci set wireless.${iface}.network='lan'"
+            "uci set wireless.${iface}.network='${aegis.name}'"
             "uci set wireless.${iface}.mode='ap'"
-            "uci set wireless.${iface}.ssid='${ssid}'"
+            "uci set wireless.${iface}.ssid='${aegis.ssid}'"
             "uci set wireless.${iface}.encryption='sae-mixed'"
             "uci set wireless.${iface}.key='${wifiPassword}'"
             "uci set wireless.${iface}.bss_transition='1'"

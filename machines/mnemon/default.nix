@@ -1,7 +1,7 @@
 { config, ... }:
 {
   flake.nixosConfigurations.mnemon = config.flake.lib.mkSystem {
-    machine = "mnemon";
+    machine = config.flake.constants.hosts.mnemon.name;
     system = "x86_64-linux";
     platform = "nixos";
     modules = [

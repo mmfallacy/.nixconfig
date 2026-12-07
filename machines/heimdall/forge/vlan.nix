@@ -1,16 +1,20 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants.networks) forge;
+in
 {
   flake.nuciConfigs.heimdall = {
     uci.rawUci = [
       "uci set network.forge_dev=device"
-      "uci set network.forge_dev.name='br-forge'"
+      "uci set network.forge_dev.name='${forge.bridge}'"
       "uci set network.forge_dev.type='bridge'"
       "uci add_list network.forge_dev.ports='lan1'"
 
-      "uci set network.forge=interface"
-      "uci set network.forge.device='br-forge'"
-      "uci set network.forge.proto='static'"
-      "uci set network.forge.ipaddr='192.168.20.1'"
-      "uci set network.forge.netmask='255.255.255.0'"
+      "uci set network.${forge.name}=interface"
+      "uci set network.${forge.name}.device='${forge.bridge}'"
+      "uci set network.${forge.name}.proto='static'"
+      "uci set network.${forge.name}.ipaddr='${forge.gateway}'"
+      "uci set network.${forge.name}.netmask='${forge.netmask}'"
       "uci commit network"
     ];
   };

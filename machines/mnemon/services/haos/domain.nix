@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants) hosts services;
+in
 {
   flake.nixosMachineModules.mnemon-haos =
     { extras, pkgs, ... }:
@@ -54,9 +58,9 @@
 
       networkInterface = {
         type = "bridge";
-        source.bridge = "br0";
+        source.bridge = hosts.mnemon.networking.bridge;
         model.type = "virtio";
-        mac.address = "52:54:00:a6:c4:01";
+        mac.address = services.haos.mac;
       };
 
       guestAgent = {
@@ -69,7 +73,7 @@
 
       domain = {
         type = "kvm";
-        name = "haos";
+        name = services.haos.name;
         uuid = "7fba1a45-f724-4e80-b1b4-e62b7fb2707d";
         memory = {
           count = 4;

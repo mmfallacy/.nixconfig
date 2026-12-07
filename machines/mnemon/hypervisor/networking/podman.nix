@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants.hosts.mnemon.networking) bridge containerNetwork;
+in
 {
   flake.nixosMachineModules.mnemon-hypervisor =
     { pkgs, lib, ... }:
@@ -59,7 +63,7 @@
     in
     {
       # Aardvark listens on the host-owned LAN bridge in unmanaged mode.
-      networking.firewall.interfaces.br0 = {
+      networking.firewall.interfaces.${bridge} = {
         allowedTCPPorts = [ 53 ];
         allowedUDPPorts = [ 53 ];
       };
@@ -67,20 +71,20 @@
       systemd.services.container-lan-network = {
         description = "Attach the shared container network to the host LAN";
         requires = [
-          "sys-subsystem-net-devices-br0.device"
+          "sys-subsystem-net-devices-${bridge}.device"
           "systemd-resolved.service"
         ];
         wants = [ "network-online.target" ];
         after = [
-          "sys-subsystem-net-devices-br0.device"
+          "sys-subsystem-net-devices-${bridge}.device"
           "network-online.target"
           "systemd-resolved.service"
         ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${lib.getExe createNetwork} br0 rune-lan";
-          ExecStop = "${lib.getExe pkgs.podman} network rm rune-lan";
+          ExecStart = "${lib.getExe createNetwork} ${bridge} ${containerNetwork}";
+          ExecStop = "${lib.getExe pkgs.podman} network rm ${containerNetwork}";
         };
       };
     };

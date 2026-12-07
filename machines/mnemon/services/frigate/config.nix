@@ -1,9 +1,14 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants) cameras;
+  inherit (config.flake.constants.services) frigate;
+in
 {
   flake.nixosMachineModules.mnemon-frigate =
     { pkgs, lib, ... }:
     let
-      cameraDefinitions = map import [
-        ./_cameras/living-room-tv.nix
+      cameraDefinitions = [
+        (import ./_cameras/living-room-tv.nix { camera = cameras.living-room-tv; })
       ];
       configuration = (pkgs.formats.yaml { }).generate "frigate-config.yml" {
         version = "0.18-0";
@@ -19,7 +24,7 @@
         tls.enabled = false;
         networking.listen = {
           internal = "127.0.0.1:5000";
-          external = 80;
+          external = frigate.ports.http;
         };
         go2rtc = {
           streams = lib.listToAttrs (
@@ -28,8 +33,8 @@
           api.listen = "127.0.0.1:1984";
           rtsp.listen = "127.0.0.1:8554";
           webrtc = {
-            listen = ":8555";
-            candidates = [ "192.168.20.13:8555" ];
+            listen = ":${toString frigate.ports.webrtc}";
+            candidates = [ "${frigate.ip}:${toString frigate.ports.webrtc}" ];
           };
         };
       };

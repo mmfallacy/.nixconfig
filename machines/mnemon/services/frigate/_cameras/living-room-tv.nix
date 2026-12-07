@@ -1,22 +1,22 @@
+{ camera }:
 let
-  name = "cam-living-room-tv";
   # Temporary credentials: visible in the source and generated Nix store config.
   connection = {
-    ipAddress = "192.168.20.21";
+    ipAddress = camera.ip;
     username = "cam-living-room-tv";
     password = "Unleash-Empathic-Giveaway5";
   };
 in
 {
-  inherit name;
-  stream = "rtsp://${connection.username}:${connection.password}@${connection.ipAddress}:554/stream1";
+  name = camera.name;
+  stream = "rtsp://${connection.username}:${connection.password}@${connection.ipAddress}:${toString camera.rtspPort}/${camera.streamPath}";
 
   config = {
-    friendly_name = "Living room TV";
+    friendly_name = camera.displayName;
     ffmpeg.inputs = [
       {
         # Decode the relay, not a second connection to the camera.
-        path = "rtsp://127.0.0.1:8554/${name}";
+        path = "rtsp://127.0.0.1:8554/${camera.name}";
         input_args = "preset-rtsp-restream";
         roles = [ "detect" ];
       }
@@ -27,6 +27,6 @@ in
       fps = 5;
     };
     motion.enabled = true;
-    live.streams."Living room TV" = name;
+    live.streams.${camera.displayName} = camera.name;
   };
 }

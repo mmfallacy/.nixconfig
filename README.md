@@ -38,6 +38,19 @@ This directory contains all Nix modules ala flake-parts organized by category:
 - `vmware/` - VMware guest shared configuration
 - `wm/` - Window manager modules: niri, noctalia, weston, gnome
 
+### Shared constants
+
+`modules/constants/` defines `flake.constants` for shared host, network, service,
+camera, and SSH public-key data. These files are discovered automatically like
+other flake-parts modules.
+
+Reference values with `config.flake.constants` in a flake-parts module, or capture
+the outer arguments as `top` and use `top.config.flake.constants` inside a nested
+NixOS, Darwin, or Hjem module. No additional module arguments are needed.
+
+Keep passwords and private keys out of constants: these values are flake outputs.
+Keep feature-private settings with their owning modules.
+
 ### Root files
 
 - `flake.nix` - Main flake entry point

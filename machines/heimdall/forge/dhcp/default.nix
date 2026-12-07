@@ -1,10 +1,19 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants) hosts services networks;
+in
 {
   flake.nuciConfigs.heimdall = { lib, ... }: {
     uci.rawUci =
       let
-        entries = import ./_services.nix;
+        entries = [
+          hosts.mnemon
+          services.haos
+          services.openhab
+          services.frigate
+        ];
         reservations = lib.concatMap (
-          { name, mac, ip }:
+          { name, mac, ip, ... }:
           let
             section = lib.replaceStrings [ "-" ] [ "_" ] name;
           in
@@ -19,7 +28,7 @@
       in
       lib.flatten [
         "uci set dhcp.forge=dhcp"
-        "uci set dhcp.forge.interface='forge'"
+        "uci set dhcp.forge.interface='${networks.forge.name}'"
         "uci set dhcp.forge.start='100'"
         "uci set dhcp.forge.limit='150'"
         "uci set dhcp.forge.leasetime='12h'"
