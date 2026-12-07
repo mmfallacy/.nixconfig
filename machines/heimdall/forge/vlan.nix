@@ -1,21 +1,20 @@
 { config, ... }:
 let
   inherit (config.flake.constants.networks) forge;
+  trunk = config.flake.constants.networks.br-trunk;
 in
 {
   flake.nuciConfigs.heimdall = {
     uci.rawUci = [
-      # Reserve LAN 1 for Forge
-      "uci add_list network.@device[0].ports='lan1'"
-      "uci del_list network.@device[0].ports='lan1'"
-
-      "uci set network.forge_dev=device"
-      "uci set network.forge_dev.name='${forge.bridge}'"
-      "uci set network.forge_dev.type='bridge'"
-      "uci add_list network.forge_dev.ports='lan1'"
+      # Forge remains native (untagged) on the trunk to Mnemon.
+      "uci set network.forge_vlan=bridge-vlan"
+      "uci set network.forge_vlan.device='${trunk.name}'"
+      "uci set network.forge_vlan.vlan='${toString trunk.forge.vlan}'"
+      "uci del_list network.forge_vlan.ports='${trunk.port}:u*'"
+      "uci add_list network.forge_vlan.ports='${trunk.port}:u*'"
 
       "uci set network.${forge.name}=interface"
-      "uci set network.${forge.name}.device='${forge.bridge}'"
+      "uci set network.${forge.name}.device='${trunk.name}.${toString trunk.forge.vlan}'"
       "uci set network.${forge.name}.proto='static'"
       "uci set network.${forge.name}.ipaddr='${forge.gateway}'"
       "uci set network.${forge.name}.netmask='${forge.netmask}'"

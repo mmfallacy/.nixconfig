@@ -1,5 +1,11 @@
 {
   flake.constants.networks = {
+    br-trunk = {
+      name = "br-trunk";
+      port = "lan1";
+      forge.vlan = 20;
+      loki.vlan = 40;
+    };
     aegis = {
       name = "lan";
       zone = "lan";
@@ -11,10 +17,15 @@
     forge = {
       name = "forge";
       zone = "forge";
-      bridge = "br-trunk";
       gateway = "192.168.20.1";
       netmask = "255.255.255.0";
       subnet = "192.168.20.0/24";
+    };
+    loki = {
+      name = "loki";
+      gateway = "192.168.40.1";
+      netmask = "255.255.255.0";
+      subnet = "192.168.40.0/24";
     };
     rune = {
       name = "rune";
