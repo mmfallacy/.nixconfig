@@ -9,7 +9,7 @@
       in
       (
         if haos == null then
-          lib.warn "Rune: haos is missing from dhcpEntries; skipping mnemon-haos.internal DNS" [ ]
+          lib.warn "Forge: haos is missing from dhcpEntries; skipping mnemon-haos.internal DNS" [ ]
         else
           [
             "uci set dhcp.mnemon_haos_internal=domain"
@@ -20,7 +20,7 @@
       )
       ++ (
         if openhab == null then
-          lib.warn "Rune: openhab is missing from dhcpEntries; skipping mnemon-openhab.internal DNS" [ ]
+          lib.warn "Forge: openhab is missing from dhcpEntries; skipping mnemon-openhab.internal DNS" [ ]
         else
           [
             "uci set dhcp.mnemon_openhab_internal=domain"
@@ -31,7 +31,7 @@
       )
       ++ (
         if frigate == null then
-          lib.warn "Rune: frigate is missing from dhcpEntries; skipping mnemon-frigate.internal DNS" [ ]
+          lib.warn "Forge: frigate is missing from dhcpEntries; skipping mnemon-frigate.internal DNS" [ ]
         else
           [
             "uci set dhcp.mnemon_frigate_internal=domain"

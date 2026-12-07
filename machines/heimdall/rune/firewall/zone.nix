@@ -26,6 +26,8 @@
       "uci set firewall.rune_dhcp.proto='udp'"
       "uci set firewall.rune_dhcp.family='ipv4'"
       "uci set firewall.rune_dhcp.target='ACCEPT'"
+
+      "uci commit firewall"
     ];
   };
 }

@@ -2,10 +2,7 @@
   flake.nuciConfigs.heimdall = { lib, ... }: {
     uci.rawUci =
       let
-        entries = lib.concatMap import [
-          ./_services.nix
-          ./_cctv.nix
-        ];
+        entries = import ./_cctv.nix;
         reservations = lib.concatMap (
           { name, mac, ip }:
           let
