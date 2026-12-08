@@ -2,7 +2,7 @@
 let
   inherit (config.flake.constants.hosts) mnemon;
   inherit (config.flake.constants.services) mausbot;
-  inherit (config.flake.constants.networks) forge loki;
+  inherit (config.flake.constants.networks) aegis forge loki;
 in
 {
   flake.nuciConfigs.heimdall = { lib, ... }: {
@@ -49,6 +49,19 @@ in
           "uci set firewall.mnemon_mausbot_ssh.family='ipv4'"
           "uci set firewall.mnemon_mausbot_ssh.target='ACCEPT'"
         ];
+
+        allowAegisToMausbot = [
+          "uci set firewall.aegis_mausbot=rule"
+          "uci set firewall.aegis_mausbot.name='Allow-Aegis-To-Mausbot'"
+          "uci set firewall.aegis_mausbot.src='${aegis.zone}'"
+          "uci set firewall.aegis_mausbot.src_ip='${aegis.subnet}'"
+          "uci set firewall.aegis_mausbot.dest='${loki.zone}'"
+          "uci set firewall.aegis_mausbot.dest_ip='${mausbot.ip}'"
+          "uci set firewall.aegis_mausbot.dest_port='${toString mausbot.ports.http}'"
+          "uci set firewall.aegis_mausbot.proto='tcp'"
+          "uci set firewall.aegis_mausbot.family='ipv4'"
+          "uci set firewall.aegis_mausbot.target='ACCEPT'"
+        ];
       in
       lib.flatten [
         "uci set firewall.loki=zone"
@@ -62,6 +75,7 @@ in
         allowDNS
         allowDHCP
         allowMnemonSSHToMausbot
+        allowAegisToMausbot
 
         "uci commit firewall"
       ];

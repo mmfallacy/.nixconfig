@@ -5,6 +5,7 @@
       hostname = "mnemon-mausbot";
       ip = "192.168.40.10";
       mac = "02:15:9b:87:40:10";
+      ports.http = 80;
     };
     haos = {
       name = "haos";
