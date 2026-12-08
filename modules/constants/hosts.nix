@@ -13,7 +13,10 @@
       ports.ssh = 22;
       networking = {
         interface = "eno1";
-        bridge = "br0";
+        bridges = {
+          forge = "br-forge";
+          loki = "br-loki";
+        };
         # Retain the existing Podman network name despite its Forge addresses.
         containerNetwork = "rune-lan";
       };

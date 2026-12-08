@@ -58,7 +58,7 @@ in
 
       networkInterface = {
         type = "bridge";
-        source.bridge = hosts.mnemon.networking.bridge;
+        source.bridge = hosts.mnemon.networking.bridges.forge;
         model.type = "virtio";
         mac.address = services.haos.mac;
       };

@@ -1,6 +1,7 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.hosts.mnemon.networking) bridge containerNetwork;
+  inherit (config.flake.constants.hosts.mnemon.networking) containerNetwork;
+  forgeBridge = config.flake.constants.hosts.mnemon.networking.bridges.forge;
 in
 {
   flake.nixosMachineModules.mnemon-hypervisor =
@@ -62,28 +63,28 @@ in
       };
     in
     {
-      # Aardvark listens on the host-owned LAN bridge in unmanaged mode.
-      networking.firewall.interfaces.${bridge} = {
+      # Aardvark listens on the host-owned Forge bridge in unmanaged mode.
+      networking.firewall.interfaces.${forgeBridge} = {
         allowedTCPPorts = [ 53 ];
         allowedUDPPorts = [ 53 ];
       };
 
       systemd.services.container-lan-network = {
-        description = "Attach the shared container network to the host LAN";
+        description = "Attach the shared container network to the Forge bridge";
         requires = [
-          "sys-subsystem-net-devices-${bridge}.device"
+          "sys-subsystem-net-devices-${forgeBridge}.device"
           "systemd-resolved.service"
         ];
         wants = [ "network-online.target" ];
         after = [
-          "sys-subsystem-net-devices-${bridge}.device"
+          "sys-subsystem-net-devices-${forgeBridge}.device"
           "network-online.target"
           "systemd-resolved.service"
         ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${lib.getExe createNetwork} ${bridge} ${containerNetwork}";
+          ExecStart = "${lib.getExe createNetwork} ${forgeBridge} ${containerNetwork}";
           ExecStop = "${lib.getExe pkgs.podman} network rm ${containerNetwork}";
         };
       };
