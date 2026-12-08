@@ -5,8 +5,9 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-hypervisor =
-    { pkgs, lib, ... }:
+    { pkgs, lib, utils, ... }:
     let
+      forgeBridgeDevice = "${utils.escapeSystemdPath "/sys/subsystem/net/devices/${forgeBridge}"}.device";
       createNetwork = pkgs.writeShellApplication {
         name = "create-container-network";
         runtimeInputs = [
@@ -72,12 +73,12 @@ in
       systemd.services.container-lan-network = {
         description = "Attach the shared container network to the Forge bridge";
         requires = [
-          "sys-subsystem-net-devices-${forgeBridge}.device"
+          forgeBridgeDevice
           "systemd-resolved.service"
         ];
         wants = [ "network-online.target" ];
         after = [
-          "sys-subsystem-net-devices-${forgeBridge}.device"
+          forgeBridgeDevice
           "network-online.target"
           "systemd-resolved.service"
         ];

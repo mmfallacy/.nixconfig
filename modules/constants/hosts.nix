@@ -17,8 +17,7 @@
           forge = "br-forge";
           loki = "br-loki";
         };
-        # Retain the existing Podman network name despite its Forge addresses.
-        containerNetwork = "rune-lan";
+        containerNetwork = "forge-lan";
       };
     };
   };
