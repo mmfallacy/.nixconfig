@@ -9,7 +9,12 @@
       systemd.services.frigate-activate = {
         description = "Start podman-frigate non blocking";
         wantedBy = [ "multi-user.target" ];
-        restartTriggers = [ config.systemd.units."podman-frigate.service".unit ];
+        requires = [ "container-lan-network.service" ];
+        after = [ "container-lan-network.service" ];
+        restartTriggers = [
+          config.systemd.units."podman-frigate.service".unit
+          config.systemd.units."container-lan-network.service".unit
+        ];
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
