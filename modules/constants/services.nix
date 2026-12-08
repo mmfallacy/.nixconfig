@@ -1,5 +1,11 @@
 {
   flake.constants.services = {
+    mausbot = {
+      name = "mausbot";
+      hostname = "mnemon-mausbot";
+      ip = "192.168.40.10";
+      mac = "02:15:9b:87:40:10";
+    };
     haos = {
       name = "haos";
       hostname = "mnemon-haos";

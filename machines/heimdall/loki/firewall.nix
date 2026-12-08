@@ -1,0 +1,49 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants.hosts) mnemon;
+  inherit (config.flake.constants.services) mausbot;
+  inherit (config.flake.constants.networks) forge loki;
+in
+{
+  flake.nuciConfigs.heimdall = { lib, ... }: {
+    uci.rawUci =
+      let
+        allowDHCP = [
+          "uci set firewall.loki_dhcp=rule"
+          "uci set firewall.loki_dhcp.name='Allow-DHCP-Loki'"
+          "uci set firewall.loki_dhcp.src='${loki.zone}'"
+          "uci set firewall.loki_dhcp.dest_port='67'"
+          "uci set firewall.loki_dhcp.proto='udp'"
+          "uci set firewall.loki_dhcp.family='ipv4'"
+          "uci set firewall.loki_dhcp.target='ACCEPT'"
+        ];
+
+        allowMnemonSSHToMausbot = [
+          "uci set firewall.mnemon_mausbot_ssh=rule"
+          "uci set firewall.mnemon_mausbot_ssh.name='Allow-Mnemon-SSH-To-Mausbot'"
+          "uci set firewall.mnemon_mausbot_ssh.src='${forge.zone}'"
+          "uci set firewall.mnemon_mausbot_ssh.src_ip='${mnemon.ip}'"
+          "uci set firewall.mnemon_mausbot_ssh.src_mac='${mnemon.mac}'"
+          "uci set firewall.mnemon_mausbot_ssh.dest='${loki.zone}'"
+          "uci set firewall.mnemon_mausbot_ssh.dest_ip='${mausbot.ip}'"
+          "uci set firewall.mnemon_mausbot_ssh.dest_port='22'"
+          "uci set firewall.mnemon_mausbot_ssh.proto='tcp'"
+          "uci set firewall.mnemon_mausbot_ssh.family='ipv4'"
+          "uci set firewall.mnemon_mausbot_ssh.target='ACCEPT'"
+        ];
+      in
+      lib.flatten [
+        "uci set firewall.loki=zone"
+        "uci set firewall.loki.name='${loki.zone}'"
+        "uci set firewall.loki.network='${loki.name}'"
+        "uci set firewall.loki.input='REJECT'"
+        "uci set firewall.loki.output='ACCEPT'"
+        "uci set firewall.loki.forward='REJECT'"
+
+        allowDHCP
+        allowMnemonSSHToMausbot
+
+        "uci commit firewall"
+      ];
+  };
+}

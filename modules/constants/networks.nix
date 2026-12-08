@@ -23,6 +23,7 @@
     };
     loki = {
       name = "loki";
+      zone = "loki";
       gateway = "192.168.40.1";
       netmask = "255.255.255.0";
       subnet = "192.168.40.0/24";
