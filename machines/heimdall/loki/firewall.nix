@@ -8,6 +8,24 @@ in
   flake.nuciConfigs.heimdall = { lib, ... }: {
     uci.rawUci =
       let
+        forwarding = [
+          "uci set firewall.loki_wan=forwarding"
+          "uci set firewall.loki_wan.src='${loki.zone}'"
+          "uci set firewall.loki_wan.dest='wan'"
+          "uci set firewall.loki_wan.family='ipv4'"
+        ];
+
+        allowDNS = [
+          "uci set firewall.loki_dns=rule"
+          "uci set firewall.loki_dns.name='Allow-DNS-Loki'"
+          "uci set firewall.loki_dns.src='${loki.zone}'"
+          "uci set firewall.loki_dns.dest_ip='${loki.gateway}'"
+          "uci set firewall.loki_dns.dest_port='53'"
+          "uci set firewall.loki_dns.proto='tcp udp'"
+          "uci set firewall.loki_dns.family='ipv4'"
+          "uci set firewall.loki_dns.target='ACCEPT'"
+        ];
+
         allowDHCP = [
           "uci set firewall.loki_dhcp=rule"
           "uci set firewall.loki_dhcp.name='Allow-DHCP-Loki'"
@@ -40,6 +58,8 @@ in
         "uci set firewall.loki.output='ACCEPT'"
         "uci set firewall.loki.forward='REJECT'"
 
+        forwarding
+        allowDNS
         allowDHCP
         allowMnemonSSHToMausbot
 

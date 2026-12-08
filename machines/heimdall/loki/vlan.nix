@@ -18,6 +18,8 @@ in
       "uci set network.${loki.name}.proto='static'"
       "uci set network.${loki.name}.ipaddr='${loki.gateway}'"
       "uci set network.${loki.name}.netmask='${loki.netmask}'"
+      "uci set network.${loki.name}.ipv6='0'"
+      "uci set network.${loki.name}.delegate='0'"
       "uci commit network"
     ];
   };
