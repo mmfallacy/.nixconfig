@@ -6,6 +6,7 @@ top: {
       imports = [
         top.config.flake.nixosMachineModules.mnemon-frigate
         top.config.flake.nixosMachineModules.mnemon-openhab
+        top.config.flake.nixosMachineModules.mnemon-mausbot
         # top.config.flake.nixosMachineModules.mnemon-haos
       ];
 

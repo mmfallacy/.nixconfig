@@ -110,6 +110,7 @@
             noctalia
             mango
             nixvirt
+            microvm
             openwrt-nix
             ;
           mypkgs = self.packages.${system};
