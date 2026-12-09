@@ -10,6 +10,7 @@ in
 
       microvm.vms.${mausbot.name} = {
         autostart = true;
+        specialArgs = { inherit extras; };
       };
     };
 }
