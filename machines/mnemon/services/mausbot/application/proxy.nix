@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.services) mausbot;
+  inherit (config.flake.constants.services) gateway mausbot;
 in
 {
   flake.nixosMachineModules.mnemon-mausbot.microvm.vms.${mausbot.name}.config = {
@@ -8,6 +8,11 @@ in
 
     services.caddy = {
       enable = true;
+      globalConfig = ''
+        servers {
+          trusted_proxies static ${gateway.ip}
+        }
+      '';
       virtualHosts.mausbot = {
         hostName = "http://${mausbot.domain}:${toString mausbot.ports.http}";
         extraConfig = ''
