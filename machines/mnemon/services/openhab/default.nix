@@ -1,7 +1,3 @@
-{ config, ... }:
-let
-  inherit (config.flake.constants.services.openhab) ports;
-in
 {
   flake.nixosMachineModules.mnemon-openhab = {
     users.groups.openhab.gid = 9001;
@@ -26,13 +22,10 @@ in
         extraOptions = [
           "--no-healthcheck"
           "--tz=local"
-          # Let the non-root application bind port 80 inside its network namespace.
-          "--sysctl=net.ipv4.ip_unprivileged_port_start=${toString ports.http}"
         ];
         environment = {
           USER_ID = "9001";
           GROUP_ID = "9001";
-          OPENHAB_HTTP_PORT = toString ports.http;
         };
         volumes = [
           "/var/lib/openhab/conf:/openhab/conf"

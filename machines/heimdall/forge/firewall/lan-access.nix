@@ -19,41 +19,30 @@ in
           "uci set firewall.aegis_mnemon_ssh.target='ACCEPT'"
         ];
 
-        allowAegisHomeAssistant = [
+        allowAegisGateway = [
+          "uci set firewall.aegis_gateway=rule"
+          "uci set firewall.aegis_gateway.name='Allow-Aegis-Gateway'"
+          "uci set firewall.aegis_gateway.src='${networks.aegis.zone}'"
+          "uci set firewall.aegis_gateway.dest='${networks.forge.zone}'"
+          "uci set firewall.aegis_gateway.dest_ip='${services.gateway.ip}'"
+          "uci set firewall.aegis_gateway.dest_port='${toString services.gateway.ports.http}'"
+          "uci set firewall.aegis_gateway.proto='tcp'"
+          "uci set firewall.aegis_gateway.family='ipv4'"
+          "uci set firewall.aegis_gateway.target='ACCEPT'"
+        ];
+
+        retireDirectWebAccess = [
+          # Ensure each section exists before deletion, including on repeated pushes.
+          # Only UCI commands are allowed here; commit happens after all rules.
           "uci set firewall.aegis_haos=rule"
-          "uci set firewall.aegis_haos.name='Allow-Aegis-Home-Assistant'"
-          "uci set firewall.aegis_haos.src='${networks.aegis.zone}'"
-          "uci set firewall.aegis_haos.dest='${networks.forge.zone}'"
-          "uci set firewall.aegis_haos.dest_ip='${services.haos.ip}'"
-          "uci set firewall.aegis_haos.dest_port='${toString services.haos.ports.http}'"
-          "uci set firewall.aegis_haos.proto='tcp'"
-          "uci set firewall.aegis_haos.family='ipv4'"
-          "uci set firewall.aegis_haos.target='ACCEPT'"
-        ];
-
-        allowAegisOpenhab = [
+          "uci delete firewall.aegis_haos"
           "uci set firewall.aegis_openhab=rule"
-          "uci set firewall.aegis_openhab.name='Allow-Aegis-openHAB'"
-          "uci set firewall.aegis_openhab.src='${networks.aegis.zone}'"
-          "uci set firewall.aegis_openhab.dest='${networks.forge.zone}'"
-          "uci set firewall.aegis_openhab.dest_ip='${services.openhab.ip}'"
-          "uci set firewall.aegis_openhab.dest_port='${toString services.openhab.ports.http} ${toString services.openhab.ports.https}'"
-          "uci set firewall.aegis_openhab.proto='tcp'"
-          "uci set firewall.aegis_openhab.family='ipv4'"
-          "uci set firewall.aegis_openhab.target='ACCEPT'"
+          "uci delete firewall.aegis_openhab"
+          "uci set firewall.aegis_frigate=rule"
+          "uci delete firewall.aegis_frigate"
         ];
 
-        allowAegisFrigate = [
-          "uci set firewall.aegis_frigate=rule"
-          "uci set firewall.aegis_frigate.name='Allow-Aegis-Frigate'"
-          "uci set firewall.aegis_frigate.src='${networks.aegis.zone}'"
-          "uci set firewall.aegis_frigate.dest='${networks.forge.zone}'"
-          "uci set firewall.aegis_frigate.dest_ip='${services.frigate.ip}'"
-          "uci set firewall.aegis_frigate.dest_port='${toString services.frigate.ports.http}'"
-          "uci set firewall.aegis_frigate.proto='tcp'"
-          "uci set firewall.aegis_frigate.family='ipv4'"
-          "uci set firewall.aegis_frigate.target='ACCEPT'"
-
+        allowAegisFrigateWebrtc = [
           "uci set firewall.aegis_frigate_webrtc=rule"
           "uci set firewall.aegis_frigate_webrtc.name='Allow-Aegis-Frigate-WebRTC'"
           "uci set firewall.aegis_frigate_webrtc.src='${networks.aegis.zone}'"
@@ -67,9 +56,9 @@ in
       in
       lib.flatten [
         allowAegisSSHToMnemon
-        allowAegisHomeAssistant
-        allowAegisOpenhab
-        allowAegisFrigate
+        allowAegisGateway
+        retireDirectWebAccess
+        allowAegisFrigateWebrtc
       ];
   };
 }

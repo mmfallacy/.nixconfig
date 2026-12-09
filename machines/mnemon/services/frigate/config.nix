@@ -24,7 +24,6 @@ in
         tls.enabled = false;
         networking.listen = {
           internal = "127.0.0.1:5000";
-          external = frigate.ports.http;
         };
         go2rtc = {
           streams = lib.listToAttrs (

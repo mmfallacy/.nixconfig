@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.services) mausbot;
+  inherit (config.flake.constants.services) gateway mausbot;
 in
 {
   flake.nixosMachineModules.mnemon-mausbot.microvm.vms.${mausbot.name}.config = {
@@ -9,7 +9,7 @@ in
       containers.openmausbot = {
         # image.nix supplies the pinned base image and Nix-packaged engines.
         environment = {
-          OMB_PUBLIC_URL = "http://${mausbot.ip}:${toString mausbot.ports.http}";
+          OMB_PUBLIC_URL = "http://${mausbot.domain}:${toString gateway.ports.http}";
         };
         # A runtime path, not a Nix path literal: contents never enter the store.
         environmentFiles = [ "/var/lib/private/openmausbot.env" ];

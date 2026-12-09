@@ -1,8 +1,8 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) mnemon;
-  inherit (config.flake.constants.services) mausbot;
-  inherit (config.flake.constants.networks) aegis forge loki;
+  inherit (config.flake.constants.services) gateway mausbot;
+  inherit (config.flake.constants.networks) forge loki;
 in
 {
   flake.nuciConfigs.heimdall = { lib, ... }: {
@@ -50,17 +50,24 @@ in
           "uci set firewall.mnemon_mausbot_ssh.target='ACCEPT'"
         ];
 
-        allowAegisToMausbot = [
+        allowGatewayToMausbot = [
+          "uci set firewall.gateway_mausbot=rule"
+          "uci set firewall.gateway_mausbot.name='Allow-Gateway-To-Mausbot'"
+          "uci set firewall.gateway_mausbot.src='${forge.zone}'"
+          "uci set firewall.gateway_mausbot.src_ip='${gateway.ip}'"
+          "uci set firewall.gateway_mausbot.src_mac='${mnemon.mac}'"
+          "uci set firewall.gateway_mausbot.dest='${loki.zone}'"
+          "uci set firewall.gateway_mausbot.dest_ip='${mausbot.ip}'"
+          "uci set firewall.gateway_mausbot.dest_port='${toString mausbot.ports.http}'"
+          "uci set firewall.gateway_mausbot.proto='tcp'"
+          "uci set firewall.gateway_mausbot.family='ipv4'"
+          "uci set firewall.gateway_mausbot.target='ACCEPT'"
+        ];
+
+        retireDirectWebAccess = [
+          # Ensure existence before deletion so repeated pushes remain safe.
           "uci set firewall.aegis_mausbot=rule"
-          "uci set firewall.aegis_mausbot.name='Allow-Aegis-To-Mausbot'"
-          "uci set firewall.aegis_mausbot.src='${aegis.zone}'"
-          "uci set firewall.aegis_mausbot.src_ip='${aegis.subnet}'"
-          "uci set firewall.aegis_mausbot.dest='${loki.zone}'"
-          "uci set firewall.aegis_mausbot.dest_ip='${mausbot.ip}'"
-          "uci set firewall.aegis_mausbot.dest_port='${toString mausbot.ports.http}'"
-          "uci set firewall.aegis_mausbot.proto='tcp'"
-          "uci set firewall.aegis_mausbot.family='ipv4'"
-          "uci set firewall.aegis_mausbot.target='ACCEPT'"
+          "uci delete firewall.aegis_mausbot"
         ];
       in
       lib.flatten [
@@ -75,7 +82,8 @@ in
         allowDNS
         allowDHCP
         allowMnemonSSHToMausbot
-        allowAegisToMausbot
+        allowGatewayToMausbot
+        retireDirectWebAccess
 
         "uci commit firewall"
       ];
