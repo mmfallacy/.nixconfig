@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+input=${1:-"$directory/spaceship.env"}
+umask 077
+
+# Replace the ciphertext only after encryption succeeds.
+temporary=$(mktemp "$directory/.spaceship.env.age.XXXXXX")
+trap 'rm -f -- "$temporary"' EXIT
+
+age --encrypt \
+  --recipients-file "$directory/spaceship.recipients" \
+  --output "$temporary" \
+  "$input"
+
+mv -f -- "$temporary" "$directory/spaceship.env.age"
+printf 'Encrypted credentials: %s\n' "$directory/spaceship.env.age"

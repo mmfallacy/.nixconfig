@@ -1,0 +1,3 @@
+# Plaintext Spaceship credentials; commit only the encrypted .age file.
+spaceship.env
+.spaceship.env.age.*
