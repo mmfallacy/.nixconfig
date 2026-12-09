@@ -5,14 +5,14 @@ let
 in
 {
   flake.nuciConfigs.heimdall = {
-    # Keep the existing DHCP and dnsmasq sections intact.
     uci.rawUci = [
-      # Canonical hostname.
+      # Disable automated heimdall DNS entry. We'll use shortname alias instead.
+      "uci set dhcp.@dnsmasq[0].add_local_fqdn='0'"
+
       "uci set dhcp.heimdall_internal=domain"
       "uci set dhcp.heimdall_internal.name='${heimdall.domain}'"
       "uci set dhcp.heimdall_internal.ip='${gateway.ip}'"
 
-      # Short alias reaches the gateway's redirect-only virtual host.
       "uci set dhcp.heimdall_short=domain"
       "uci set dhcp.heimdall_short.name='${heimdall.shortDomain}'"
       "uci set dhcp.heimdall_short.ip='${gateway.ip}'"
