@@ -7,34 +7,38 @@
       ip = config.flake.constants.hosts.mnemon.ip;
       ports.http = 80;
     };
-    mausbot = {
+    mausbot = rec {
       name = "mausbot";
       hostname = "mnemon-mausbot";
-      domain = "mnemon-mausbot.internal";
+      shortDomain = "mausbot.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
       ip = "192.168.40.10";
       mac = "02:15:9b:87:40:10";
       ports.http = 80;
     };
-    haos = {
+    haos = rec {
       name = "haos";
       hostname = "mnemon-haos";
-      domain = "mnemon-haos.internal";
+      shortDomain = "haos.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
       ip = "192.168.20.11";
       mac = "52:54:00:a6:c4:01";
       ports.http = 80;
     };
-    openhab = {
+    openhab = rec {
       name = "openhab";
       hostname = "mnemon-openhab";
-      domain = "mnemon-openhab.internal";
+      shortDomain = "openhab.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
       ip = "192.168.20.12";
       mac = "02:15:9b:87:0a:08";
       ports.http = 8080;
     };
-    frigate = {
+    frigate = rec {
       name = "frigate";
       hostname = "mnemon-frigate";
-      domain = "mnemon-frigate.internal";
+      shortDomain = "frigate.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
       ip = "192.168.20.13";
       mac = "02:15:9b:87:0a:09";
       ports = {

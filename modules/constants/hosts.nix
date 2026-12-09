@@ -1,10 +1,11 @@
 { config, ... }:
 {
   flake.constants.hosts = {
-    heimdall = {
+    heimdall = rec {
       name = "heimdall";
       ip = config.flake.constants.networks.aegis.gateway;
-      domain = "heimdall.internal";
+      shortDomain = "heimdall";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
     };
     mnemon = {
       name = "mnemon";
