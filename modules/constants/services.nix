@@ -5,7 +5,10 @@
       name = "gateway";
       # Native Caddy service on Mnemon; no separate NIC or DHCP reservation.
       ip = config.flake.constants.hosts.mnemon.ip;
-      ports.http = 80;
+      ports = {
+        http = 80;
+        https = 443;
+      };
     };
     mausbot = rec {
       name = "mausbot";

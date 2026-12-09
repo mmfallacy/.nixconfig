@@ -25,7 +25,7 @@ in
           "uci set firewall.aegis_gateway.src='${networks.aegis.zone}'"
           "uci set firewall.aegis_gateway.dest='${networks.forge.zone}'"
           "uci set firewall.aegis_gateway.dest_ip='${services.gateway.ip}'"
-          "uci set firewall.aegis_gateway.dest_port='${toString services.gateway.ports.http}'"
+          "uci set firewall.aegis_gateway.dest_port='${toString services.gateway.ports.http} ${toString services.gateway.ports.https}'"
           "uci set firewall.aegis_gateway.proto='tcp'"
           "uci set firewall.aegis_gateway.family='ipv4'"
           "uci set firewall.aegis_gateway.target='ACCEPT'"

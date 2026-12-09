@@ -5,22 +5,22 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-gateway.services.caddy.virtualHosts = {
-    # Use temporary redirects until the canonical targets switch to HTTPS.
-    "http://${heimdall.shortDomain}:${toString gateway.ports.http}".extraConfig = ''
+    # Short aliases stay HTTP-only; certificates cover the canonical names.
+    "http://${heimdall.shortDomain}".extraConfig = ''
       bind ${gateway.ip}
-      redir http://${heimdall.domain}:${toString gateway.ports.http}{uri} 307
+      redir https://${heimdall.domain}{uri} 308
     '';
-    "http://${openhab.shortDomain}:${toString gateway.ports.http}".extraConfig = ''
+    "http://${openhab.shortDomain}".extraConfig = ''
       bind ${gateway.ip}
-      redir http://${openhab.domain}:${toString gateway.ports.http}{uri} 307
+      redir https://${openhab.domain}{uri} 308
     '';
-    "http://${frigate.shortDomain}:${toString gateway.ports.http}".extraConfig = ''
+    "http://${frigate.shortDomain}".extraConfig = ''
       bind ${gateway.ip}
-      redir http://${frigate.domain}:${toString gateway.ports.http}{uri} 307
+      redir https://${frigate.domain}{uri} 308
     '';
-    "http://${mausbot.shortDomain}:${toString gateway.ports.http}".extraConfig = ''
+    "http://${mausbot.shortDomain}".extraConfig = ''
       bind ${gateway.ip}
-      redir http://${mausbot.domain}:${toString gateway.ports.http}{uri} 307
+      redir https://${mausbot.domain}{uri} 308
     '';
   };
 }

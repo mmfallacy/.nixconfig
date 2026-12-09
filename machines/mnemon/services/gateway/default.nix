@@ -7,7 +7,10 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-gateway = {
-    networking.firewall.interfaces.${forgeBridge}.allowedTCPPorts = [ gateway.ports.http ];
+    networking.firewall.interfaces.${forgeBridge}.allowedTCPPorts = [
+      gateway.ports.http # Redirects only; DNS-01 does not require this port.
+      gateway.ports.https
+    ];
 
     # The listener binds Mnemon's DHCP-assigned Forge address.
     systemd.services.caddy = {
@@ -17,24 +20,21 @@ in
 
     services.caddy = {
       enable = true;
-      # HTTP-only migration stage: no certificates or HTTPS redirects yet.
-      globalConfig = ''
-        auto_https off
-      '';
+      # Canonical names use Caddy's automatic HTTPS; backends stay on HTTP.
       virtualHosts = {
-        "http://${heimdall.domain}:${toString gateway.ports.http}".extraConfig = ''
+        "${heimdall.domain}".extraConfig = ''
           bind ${gateway.ip}
           reverse_proxy http://${forge.gateway}:80
         '';
-        "http://${openhab.domain}:${toString gateway.ports.http}".extraConfig = ''
+        "${openhab.domain}".extraConfig = ''
           bind ${gateway.ip}
           reverse_proxy http://${openhab.ip}:${toString openhab.ports.http}
         '';
-        "http://${frigate.domain}:${toString gateway.ports.http}".extraConfig = ''
+        "${frigate.domain}".extraConfig = ''
           bind ${gateway.ip}
           reverse_proxy http://${frigate.ip}:${toString frigate.ports.http}
         '';
-        "http://${mausbot.domain}:${toString gateway.ports.http}".extraConfig = ''
+        "${mausbot.domain}".extraConfig = ''
           bind ${gateway.ip}
           reverse_proxy http://${mausbot.ip}:${toString mausbot.ports.http}
         '';
