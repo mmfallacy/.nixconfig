@@ -7,11 +7,9 @@ in
     virtualisation.oci-containers = {
       backend = "podman";
       containers.openmausbot = {
-        # image.nix supplies the pinned base image and Nix-packaged engines.
         environment = {
           OMB_PUBLIC_URL = "https://${mausbot.domain}";
         };
-        # A runtime path, not a Nix path literal: contents never enter the store.
         environmentFiles = [ "/var/lib/private/openmausbot.env" ];
         volumes = [ "/var/lib/openmausbot:/data" ];
         extraOptions = [

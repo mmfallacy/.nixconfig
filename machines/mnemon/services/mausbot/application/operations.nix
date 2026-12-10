@@ -11,29 +11,31 @@ in
         ''
           set positional-arguments
 
+          container_exec := "podman exec -it openmausbot"
+
           # List available commands.
           default:
               @just --list
 
           # Sign in to Claude Code; open the printed URL on your own computer.
           login-claude:
-              podman exec -it openmausbot claude auth login
+              {{container_exec}} claude auth login
 
           # Sign in to Codex using its headless device-code flow.
           login-codex:
-              podman exec -it openmausbot codex login --device-auth
+              {{container_exec}} codex login --device-auth
 
           # Connect an OpenCode provider interactively.
           login-opencode:
-              podman exec -it openmausbot opencode auth login
+              {{container_exec}} opencode auth login
 
           # Generate an owner/admin pairing link. Treat the output as a credential.
           pair:
-              podman exec -it openmausbot node /app/dist-server/openmausbot.js pair
+              {{container_exec}} openmausbot pair
 
           # Generate a restricted client pairing link.
           pair-client:
-              podman exec -it openmausbot node /app/dist-server/openmausbot.js pair --client
+              {{container_exec}} openmausbot pair --client
 
           # Inspect application and proxy service status.
           status:
@@ -60,11 +62,11 @@ in
 
           # Open a container shell as the application's default user, not root.
           shell:
-              podman exec -it openmausbot /bin/sh
+              {{container_exec}} /bin/sh
 
           # Run another OpenMausBot CLI command, for example: just omb sessions.
           omb +args:
-              podman exec -it openmausbot node /app/dist-server/openmausbot.js "$@"
+              {{container_exec}} openmausbot "$@"
 
           # Restart the application; interrupts in-flight work.
           restart:

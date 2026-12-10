@@ -12,9 +12,12 @@ in
     }:
     let
       inherit (extras) pkgs-unstable;
+      openmausbot-cli = pkgs.writeShellScriptBin "openmausbot" ''
+        exec node /app/dist-server/openmausbot.js "$@"
+      '';
+
       podman = lib.getExe pkgs.podman;
       imageRepository = "localhost/openmausbot-engines";
-      imageRef = "${imageRepository}:${image.imageTag}";
       baseImage = pkgs.dockerTools.pullImage {
         imageName = "ghcr.io/milind-soni/openmausbot";
         imageDigest = "sha256:5d18b42f53ba2ee465087b7db86f41224567bdc201d778419568db04fc83912d";
@@ -23,16 +26,19 @@ in
         os = "linux";
         arch = "amd64";
       };
+
       engineRoot = pkgs.buildEnv {
         name = "openmausbot-engine-root";
         paths = with pkgs-unstable; [
           claude-code
           codex
           opencode
+          openmausbot-cli
         ];
         pathsToLink = [ "/bin" ];
         extraPrefix = "/opt/engines";
       };
+
       image = pkgs.dockerTools.buildLayeredImage {
         name = imageRepository;
         compressor = "none";
@@ -63,6 +69,7 @@ in
           };
         };
       };
+      imageRef = "${imageRepository}:${image.imageTag}";
     in
     {
       virtualisation.oci-containers.containers.openmausbot = {
