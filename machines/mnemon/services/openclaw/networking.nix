@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.services) openclaw;
+  inherit (config.flake.constants.services) gateway openclaw;
   lokiBridge = config.flake.constants.hosts.mnemon.networking.bridges.loki;
   tapInterface = "tap-${openclaw.name}";
 in
@@ -28,6 +28,11 @@ in
       };
 
       microvm.vms.${openclaw.name}.config = {
+        # Only Mnemon's gateway may reach OpenClaw on the guest network.
+        networking.firewall.extraInputRules = ''
+          ip saddr ${gateway.ip}/32 tcp dport ${toString openclaw.ports.http} accept
+        '';
+
         microvm.interfaces = [
           {
             type = "tap";

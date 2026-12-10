@@ -26,7 +26,7 @@ in
           validate:
               podman exec openclaw {{cli}} config validate
 
-          # Inspect service and configured model/auth status.
+          # Inspect the application service and configured model/auth status.
           status:
               systemctl --no-pager status podman-openclaw
               podman exec openclaw {{cli}} models status

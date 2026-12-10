@@ -10,11 +10,14 @@
         https = 443;
       };
     };
-    openclaw = {
+    openclaw = rec {
       name = "openclaw";
       hostname = "mnemon-openclaw";
+      shortDomain = "openclaw.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
       ip = "192.168.40.11";
       mac = "02:15:9b:87:40:11";
+      ports.http = 18789;
     };
     mausbot = rec {
       name = "mausbot";
