@@ -4,12 +4,19 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-mausbot.microvm.vms.${mausbot.name}.config =
-    { extras, pkgs, ... }:
+    {
+      extras,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       inherit (extras) pkgs-unstable;
+      podman = lib.getExe pkgs.podman;
+      imageRepository = "localhost/openmausbot-engines";
+      imageRef = "${imageRepository}:${image.imageTag}";
       baseImage = pkgs.dockerTools.pullImage {
         imageName = "ghcr.io/milind-soni/openmausbot";
-        # The amd64 manifest of the published v0.1.57 image.
         imageDigest = "sha256:5d18b42f53ba2ee465087b7db86f41224567bdc201d778419568db04fc83912d";
         sha256 = "sha256-K5MpMHdpKa7YmznunpxzuxQVlkOeB536UxRVRCqDjO4=";
         finalImageTag = "v0.1.57";
@@ -27,8 +34,8 @@ in
         extraPrefix = "/opt/engines";
       };
       image = pkgs.dockerTools.buildLayeredImage {
-        name = "localhost/openmausbot-engines";
-        tag = "v0.1.57";
+        name = imageRepository;
+        compressor = "none";
         fromImage = baseImage;
         contents = [ engineRoot ];
         # dockerTools inherits the base Env, but not its other image metadata.
@@ -59,8 +66,23 @@ in
     in
     {
       virtualisation.oci-containers.containers.openmausbot = {
-        image = "localhost/openmausbot-engines:v0.1.57";
-        imageFile = image;
+        image = imageRef;
+        pull = "never";
       };
+
+      systemd.services.podman-openmausbot.preStart = lib.mkBefore ''
+        image_ref=${lib.escapeShellArg imageRef}
+
+         if ${podman} image exists "$image_ref"; then
+           echo "Image already loaded: $image_ref"
+           exit 0
+         fi
+
+         echo "Loading image: $image_ref"
+         ${podman} load --input ${lib.escapeShellArg (toString image)}
+
+         # Verify that the archive loaded the tag this service will run.
+         ${podman} image exists "$image_ref"
+      '';
     };
 }
