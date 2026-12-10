@@ -18,6 +18,10 @@ in
           default:
               @just --list
 
+          # Print the gateway token; treat the output as a secret.
+          token:
+              @sed -n 's/^OPENCLAW_GATEWAY_TOKEN=//p' /var/lib/openclaw-secrets/gateway.env
+
           # Sign in using Codex OAuth, not a separately installed Codex CLI.
           login-codex:
               {{container_exec}} {{cli}} models auth login --provider openai
