@@ -7,6 +7,16 @@ in
     uci.rawUci =
       let
         # Aegis and the main wired LAN share the lan firewall zone.
+        allowAegisICMP = [
+          "uci set firewall.aegis_forge_icmp=rule"
+          "uci set firewall.aegis_forge_icmp.name='Allow-Aegis-ICMP-To-Forge'"
+          "uci set firewall.aegis_forge_icmp.src='${networks.aegis.zone}'"
+          "uci set firewall.aegis_forge_icmp.dest='${networks.forge.zone}'"
+          "uci set firewall.aegis_forge_icmp.proto='icmp'"
+          "uci set firewall.aegis_forge_icmp.family='ipv4'"
+          "uci set firewall.aegis_forge_icmp.target='ACCEPT'"
+        ];
+
         allowAegisSSHToMnemon = [
           "uci set firewall.aegis_mnemon_ssh=rule"
           "uci set firewall.aegis_mnemon_ssh.name='Allow-Aegis-SSH-To-Mnemon'"
@@ -55,6 +65,7 @@ in
         ];
       in
       lib.flatten [
+        allowAegisICMP
         allowAegisSSHToMnemon
         allowAegisGateway
         retireDirectWebAccess

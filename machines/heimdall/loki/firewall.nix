@@ -2,7 +2,7 @@
 let
   inherit (config.flake.constants.hosts) mnemon;
   inherit (config.flake.constants.services) gateway mausbot;
-  inherit (config.flake.constants.networks) forge loki;
+  inherit (config.flake.constants.networks) aegis forge loki;
 in
 {
   flake.nuciConfigs.heimdall = { lib, ... }: {
@@ -13,6 +13,16 @@ in
           "uci set firewall.loki_wan.src='${loki.zone}'"
           "uci set firewall.loki_wan.dest='wan'"
           "uci set firewall.loki_wan.family='ipv4'"
+        ];
+
+        allowAegisICMP = [
+          "uci set firewall.aegis_loki_icmp=rule"
+          "uci set firewall.aegis_loki_icmp.name='Allow-Aegis-ICMP-To-Loki'"
+          "uci set firewall.aegis_loki_icmp.src='${aegis.zone}'"
+          "uci set firewall.aegis_loki_icmp.dest='${loki.zone}'"
+          "uci set firewall.aegis_loki_icmp.proto='icmp'"
+          "uci set firewall.aegis_loki_icmp.family='ipv4'"
+          "uci set firewall.aegis_loki_icmp.target='ACCEPT'"
         ];
 
         allowDNS = [
@@ -79,6 +89,7 @@ in
         "uci set firewall.loki.forward='REJECT'"
 
         forwarding
+        allowAegisICMP
         allowDNS
         allowDHCP
         allowMnemonSSHToMausbot
