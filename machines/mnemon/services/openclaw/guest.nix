@@ -14,11 +14,8 @@ in
       mem = 4096;
       socket = "control.sock";
 
-      # Embed the store; grant no access to host directories.
       shares = [ ];
 
-      # /var/lib/microvms/openclaw/state.img on Mnemon. Retain on retirement.
-      # Root is ephemeral; /var (including SSH identity) survives rebuilds.
       volumes = [
         {
           image = "state.img";
