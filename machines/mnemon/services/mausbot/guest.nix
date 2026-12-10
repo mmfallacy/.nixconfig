@@ -16,6 +16,17 @@ in
 
       # Embed the guest's store in its image; do not expose host directories.
       shares = [ ];
+
+      # Relative images live in /var/lib/microvms/mausbot and survive VM updates.
+      # Only /var is persistent; the guest's root filesystem remains ephemeral.
+      volumes = [
+        {
+          image = "state.img";
+          mountPoint = "/var";
+          size = 32768;
+          fsType = "ext4";
+        }
+      ];
     };
   };
 }

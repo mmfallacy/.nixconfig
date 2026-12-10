@@ -10,7 +10,6 @@ in
         environment = {
           OMB_PUBLIC_URL = "https://${mausbot.domain}";
         };
-        environmentFiles = [ "/var/lib/private/openmausbot.env" ];
         volumes = [ "/var/lib/openmausbot:/data" ];
         extraOptions = [
           # v0.1.57 binds loopback only. Share the *guest's* network so its
@@ -25,6 +24,22 @@ in
           "--shm-size=256m"
         ];
       };
+    };
+
+    # Persist the entire container HOME, including engine credentials.
+    # Numeric ownership matches the pinned image's default maus account.
+    systemd.tmpfiles.rules = [
+      "d /var/lib/openmausbot 0700 1001 1001 -"
+    ];
+
+    # The runtime must not start before its directories and disk are ready.
+    systemd.services.podman-openmausbot = {
+      requires = [ "systemd-tmpfiles-setup.service" ];
+      after = [ "systemd-tmpfiles-setup.service" ];
+      unitConfig.RequiresMountsFor = [
+        "/var/lib/openmausbot"
+        "/var/lib/containers"
+      ];
     };
   };
 }
