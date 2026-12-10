@@ -41,17 +41,6 @@ in
           "uci set firewall.aegis_gateway.target='ACCEPT'"
         ];
 
-        retireDirectWebAccess = [
-          # Ensure each section exists before deletion, including on repeated pushes.
-          # Only UCI commands are allowed here; commit happens after all rules.
-          "uci set firewall.aegis_haos=rule"
-          "uci delete firewall.aegis_haos"
-          "uci set firewall.aegis_openhab=rule"
-          "uci delete firewall.aegis_openhab"
-          "uci set firewall.aegis_frigate=rule"
-          "uci delete firewall.aegis_frigate"
-        ];
-
         allowAegisFrigateWebrtc = [
           "uci set firewall.aegis_frigate_webrtc=rule"
           "uci set firewall.aegis_frigate_webrtc.name='Allow-Aegis-Frigate-WebRTC'"
@@ -68,7 +57,6 @@ in
         allowAegisICMP
         allowAegisSSHToMnemon
         allowAegisGateway
-        retireDirectWebAccess
         allowAegisFrigateWebrtc
       ];
   };

@@ -102,11 +102,6 @@ in
           "uci set firewall.gateway_openclaw.target='ACCEPT'"
         ];
 
-        retireDirectWebAccess = [
-          # Ensure existence before deletion so repeated pushes remain safe.
-          "uci set firewall.aegis_mausbot=rule"
-          "uci delete firewall.aegis_mausbot"
-        ];
       in
       lib.flatten [
         "uci set firewall.loki=zone"
@@ -124,7 +119,6 @@ in
         allowMnemonSSHToOpenclaw
         allowGatewayToMausbot
         allowGatewayToOpenclaw
-        retireDirectWebAccess
 
         "uci commit firewall"
       ];
