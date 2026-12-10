@@ -12,7 +12,7 @@ in
     }:
     let
       inherit (extras) pkgs-unstable;
-      openmausbot-cli = pkgs.writeShellScriptBin "openmausbot" ''
+      openmausbot-cli = pkgs-unstable.writeShellScriptBin "openmausbot" ''
         exec node /app/dist-server/openmausbot.js "$@"
       '';
 
