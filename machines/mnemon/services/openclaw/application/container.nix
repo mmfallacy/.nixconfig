@@ -26,7 +26,6 @@ in
 
       systemd.tmpfiles.rules = [
         "d /var/lib/openclaw 0700 openclaw openclaw -"
-        "d /var/lib/openclaw-secrets 0700 root root -"
       ];
 
       virtualisation.oci-containers = {
@@ -63,8 +62,14 @@ in
 
       systemd.services.podman-openclaw = {
         path = [ pkgs.findutils ];
-        requires = [ "systemd-tmpfiles-setup.service" ];
-        after = [ "systemd-tmpfiles-setup.service" ];
+        requires = [
+          "systemd-tmpfiles-setup.service"
+          "openclaw-auth.service"
+        ];
+        after = [
+          "systemd-tmpfiles-setup.service"
+          "openclaw-auth.service"
+        ];
         unitConfig.RequiresMountsFor = [
           "/var/lib/openclaw"
           "/var/lib/openclaw-secrets"
