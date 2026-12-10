@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) mnemon;
-  inherit (config.flake.constants.services) gateway mausbot;
+  inherit (config.flake.constants.services) gateway mausbot openclaw;
   inherit (config.flake.constants.networks) aegis forge loki;
 in
 {
@@ -60,6 +60,20 @@ in
           "uci set firewall.mnemon_mausbot_ssh.target='ACCEPT'"
         ];
 
+        allowMnemonSSHToOpenclaw = [
+          "uci set firewall.mnemon_openclaw_ssh=rule"
+          "uci set firewall.mnemon_openclaw_ssh.name='Allow-Mnemon-SSH-To-OpenClaw'"
+          "uci set firewall.mnemon_openclaw_ssh.src='${forge.zone}'"
+          "uci set firewall.mnemon_openclaw_ssh.src_ip='${mnemon.ip}'"
+          "uci set firewall.mnemon_openclaw_ssh.src_mac='${mnemon.mac}'"
+          "uci set firewall.mnemon_openclaw_ssh.dest='${loki.zone}'"
+          "uci set firewall.mnemon_openclaw_ssh.dest_ip='${openclaw.ip}'"
+          "uci set firewall.mnemon_openclaw_ssh.dest_port='22'"
+          "uci set firewall.mnemon_openclaw_ssh.proto='tcp'"
+          "uci set firewall.mnemon_openclaw_ssh.family='ipv4'"
+          "uci set firewall.mnemon_openclaw_ssh.target='ACCEPT'"
+        ];
+
         allowGatewayToMausbot = [
           "uci set firewall.gateway_mausbot=rule"
           "uci set firewall.gateway_mausbot.name='Allow-Gateway-To-Mausbot'"
@@ -93,6 +107,7 @@ in
         allowDNS
         allowDHCP
         allowMnemonSSHToMausbot
+        allowMnemonSSHToOpenclaw
         allowGatewayToMausbot
         retireDirectWebAccess
 

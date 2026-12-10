@@ -10,6 +10,12 @@
         https = 443;
       };
     };
+    openclaw = {
+      name = "openclaw";
+      hostname = "mnemon-openclaw";
+      ip = "192.168.40.11";
+      mac = "02:15:9b:87:40:11";
+    };
     mausbot = rec {
       name = "mausbot";
       hostname = "mnemon-mausbot";

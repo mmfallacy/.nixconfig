@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.networks) loki;
-  inherit (config.flake.constants.services) mausbot;
+  inherit (config.flake.constants.services) mausbot openclaw;
 in
 {
   flake.nuciConfigs.heimdall = {
@@ -22,6 +22,11 @@ in
       "uci set dhcp.${mausbot.name}.mac='${mausbot.mac}'"
       "uci set dhcp.${mausbot.name}.ip='${mausbot.ip}'"
       "uci set dhcp.${mausbot.name}.dns='1'"
+
+      "uci set dhcp.${openclaw.name}=host"
+      "uci set dhcp.${openclaw.name}.name='${openclaw.name}'"
+      "uci set dhcp.${openclaw.name}.mac='${openclaw.mac}'"
+      "uci set dhcp.${openclaw.name}.ip='${openclaw.ip}'"
       "uci commit dhcp"
     ];
   };
