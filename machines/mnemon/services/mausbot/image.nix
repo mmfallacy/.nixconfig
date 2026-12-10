@@ -3,10 +3,9 @@ let
   inherit (config.flake.constants.services) mausbot;
 in
 {
-  flake.nixosMachineModules.mnemon-mausbot.microvm.vms.${mausbot.name}.config =
+  flake.nixosMachineModules.mnemon-mausbot =
     {
       extras,
-      lib,
       pkgs,
       ...
     }:
@@ -16,7 +15,6 @@ in
         exec node /app/dist-server/openmausbot.js "$@"
       '';
 
-      podman = lib.getExe pkgs.podman;
       imageRepository = "localhost/openmausbot-engines";
       baseImage = pkgs.dockerTools.pullImage {
         imageName = "ghcr.io/milind-soni/openmausbot";
@@ -69,27 +67,23 @@ in
           };
         };
       };
-      imageRef = "${imageRepository}:${image.imageTag}";
+      imageShareDirectory = pkgs.runCommand "openmausbot-image-share" { } ''
+        # Put image into a directory so we can share it.
+        mkdir -p "$out"
+        ln "${image}" "$out/${image.imageTag}.tar"
+      '';
     in
     {
-      virtualisation.oci-containers.containers.openmausbot = {
-        image = imageRef;
-        pull = "never";
-      };
+      # systemd.services."microvm@${mausbot.name}".restartTriggers = [ imageShareDirectory ];
 
-      systemd.services.podman-openmausbot.preStart = lib.mkBefore ''
-        image_ref=${lib.escapeShellArg imageRef}
-
-         if ${podman} image exists "$image_ref"; then
-           echo "Image already loaded: $image_ref"
-           exit 0
-         fi
-
-         echo "Loading image: $image_ref"
-         ${podman} load --input ${lib.escapeShellArg (toString image)}
-
-         # Verify that the archive loaded the tag this service will run.
-         ${podman} image exists "$image_ref"
-      '';
+      microvm.vms.${mausbot.name}.config.microvm.shares = [
+        {
+          proto = "virtiofs";
+          tag = "mausbot-image";
+          source = "${imageShareDirectory}";
+          mountPoint = "/mnt/mausbot-image";
+          readOnly = true;
+        }
+      ];
     };
 }
