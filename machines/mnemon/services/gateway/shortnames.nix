@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) heimdall;
-  inherit (config.flake.constants.services) gateway openhab frigate mausbot;
+  inherit (config.flake.constants.services) gateway openhab frigate mausbot openclaw;
 in
 {
   flake.nixosMachineModules.mnemon-gateway.services.caddy.virtualHosts = {
@@ -21,6 +21,10 @@ in
     "http://${mausbot.shortDomain}".extraConfig = ''
       bind ${gateway.ip}
       redir https://${mausbot.domain}{uri} 308
+    '';
+    "http://${openclaw.shortDomain}".extraConfig = ''
+      bind ${gateway.ip}
+      redir https://${openclaw.domain}{uri} 308
     '';
   };
 }
