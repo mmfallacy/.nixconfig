@@ -88,6 +88,20 @@ in
           "uci set firewall.gateway_mausbot.target='ACCEPT'"
         ];
 
+        allowGatewayToOpenclaw = [
+          "uci set firewall.gateway_openclaw=rule"
+          "uci set firewall.gateway_openclaw.name='Allow-Gateway-To-OpenClaw'"
+          "uci set firewall.gateway_openclaw.src='${forge.zone}'"
+          "uci set firewall.gateway_openclaw.src_ip='${gateway.ip}'"
+          "uci set firewall.gateway_openclaw.src_mac='${mnemon.mac}'"
+          "uci set firewall.gateway_openclaw.dest='${loki.zone}'"
+          "uci set firewall.gateway_openclaw.dest_ip='${openclaw.ip}'"
+          "uci set firewall.gateway_openclaw.dest_port='${toString openclaw.ports.http}'"
+          "uci set firewall.gateway_openclaw.proto='tcp'"
+          "uci set firewall.gateway_openclaw.family='ipv4'"
+          "uci set firewall.gateway_openclaw.target='ACCEPT'"
+        ];
+
         retireDirectWebAccess = [
           # Ensure existence before deletion so repeated pushes remain safe.
           "uci set firewall.aegis_mausbot=rule"
@@ -109,6 +123,7 @@ in
         allowMnemonSSHToMausbot
         allowMnemonSSHToOpenclaw
         allowGatewayToMausbot
+        allowGatewayToOpenclaw
         retireDirectWebAccess
 
         "uci commit firewall"
