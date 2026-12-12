@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.networks) loki;
-  inherit (config.flake.constants.services) mausbot openclaw;
+  inherit (config.flake.constants.services) hermes openclaw;
 in
 {
   flake.nuciConfigs.heimdall = {
@@ -16,17 +16,16 @@ in
       "uci set dhcp.loki.dhcpv6='disabled'"
       "uci set dhcp.loki.ndp='disabled'"
 
-      # Keep Mausbot's reserved address outside the dynamic pool.
-      "uci set dhcp.${mausbot.name}=host"
-      "uci set dhcp.${mausbot.name}.name='${mausbot.name}'"
-      "uci set dhcp.${mausbot.name}.mac='${mausbot.mac}'"
-      "uci set dhcp.${mausbot.name}.ip='${mausbot.ip}'"
-      "uci set dhcp.${mausbot.name}.dns='1'"
-
       "uci set dhcp.${openclaw.name}=host"
       "uci set dhcp.${openclaw.name}.name='${openclaw.name}'"
       "uci set dhcp.${openclaw.name}.mac='${openclaw.mac}'"
       "uci set dhcp.${openclaw.name}.ip='${openclaw.ip}'"
+
+      "uci set dhcp.${hermes.name}=host"
+      "uci set dhcp.${hermes.name}.name='${hermes.name}'"
+      "uci set dhcp.${hermes.name}.mac='${hermes.mac}'"
+      "uci set dhcp.${hermes.name}.ip='${hermes.ip}'"
+      "uci set dhcp.${hermes.name}.dns='1'"
       "uci commit dhcp"
     ];
   };

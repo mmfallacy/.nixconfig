@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) mnemon;
-  inherit (config.flake.constants.services) gateway mausbot openclaw;
+  inherit (config.flake.constants.services) gateway hermes mausbot openclaw;
   inherit (config.flake.constants.networks) aegis forge loki;
 in
 {
@@ -74,6 +74,20 @@ in
           "uci set firewall.mnemon_openclaw_ssh.target='ACCEPT'"
         ];
 
+        allowMnemonSSHToHermes = [
+          "uci set firewall.mnemon_hermes_ssh=rule"
+          "uci set firewall.mnemon_hermes_ssh.name='Allow-Mnemon-SSH-To-Hermes'"
+          "uci set firewall.mnemon_hermes_ssh.src='${forge.zone}'"
+          "uci set firewall.mnemon_hermes_ssh.src_ip='${mnemon.ip}'"
+          "uci set firewall.mnemon_hermes_ssh.src_mac='${mnemon.mac}'"
+          "uci set firewall.mnemon_hermes_ssh.dest='${loki.zone}'"
+          "uci set firewall.mnemon_hermes_ssh.dest_ip='${hermes.ip}'"
+          "uci set firewall.mnemon_hermes_ssh.dest_port='22'"
+          "uci set firewall.mnemon_hermes_ssh.proto='tcp'"
+          "uci set firewall.mnemon_hermes_ssh.family='ipv4'"
+          "uci set firewall.mnemon_hermes_ssh.target='ACCEPT'"
+        ];
+
         allowGatewayToMausbot = [
           "uci set firewall.gateway_mausbot=rule"
           "uci set firewall.gateway_mausbot.name='Allow-Gateway-To-Mausbot'"
@@ -102,6 +116,20 @@ in
           "uci set firewall.gateway_openclaw.target='ACCEPT'"
         ];
 
+        allowGatewayToHermes = [
+          "uci set firewall.gateway_hermes=rule"
+          "uci set firewall.gateway_hermes.name='Allow-Gateway-To-Hermes'"
+          "uci set firewall.gateway_hermes.src='${forge.zone}'"
+          "uci set firewall.gateway_hermes.src_ip='${gateway.ip}'"
+          "uci set firewall.gateway_hermes.src_mac='${mnemon.mac}'"
+          "uci set firewall.gateway_hermes.dest='${loki.zone}'"
+          "uci set firewall.gateway_hermes.dest_ip='${hermes.ip}'"
+          "uci set firewall.gateway_hermes.dest_port='${toString hermes.ports.http}'"
+          "uci set firewall.gateway_hermes.proto='tcp'"
+          "uci set firewall.gateway_hermes.family='ipv4'"
+          "uci set firewall.gateway_hermes.target='ACCEPT'"
+        ];
+
       in
       lib.flatten [
         "uci set firewall.loki=zone"
@@ -117,8 +145,10 @@ in
         allowDHCP
         allowMnemonSSHToMausbot
         allowMnemonSSHToOpenclaw
+        allowMnemonSSHToHermes
         allowGatewayToMausbot
         allowGatewayToOpenclaw
+        allowGatewayToHermes
 
         "uci commit firewall"
       ];

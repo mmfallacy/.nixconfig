@@ -10,6 +10,15 @@
         https = 443;
       };
     };
+    hermes = rec {
+      name = "hermes";
+      hostname = "mnemon-hermes";
+      shortDomain = "hermes.mnemon";
+      domain = "${shortDomain}.${config.flake.constants.domain}";
+      ip = "192.168.40.10";
+      mac = "02:15:9b:87:40:10";
+      ports.http = 9120;
+    };
     openclaw = rec {
       name = "openclaw";
       hostname = "mnemon-openclaw";
