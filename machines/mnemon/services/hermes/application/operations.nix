@@ -12,6 +12,7 @@ in
           set positional-arguments
 
           container_exec := "podman exec -it hermes"
+          execution_exec := "podman exec --user hermes --env HOME=/opt/data hermes docker"
 
           default:
               @just --list
@@ -30,6 +31,27 @@ in
 
           doctor:
               {{container_exec}} hermes doctor
+
+          # Raw UI/user YAML for review; check for inline secrets before committing.
+          config-user:
+              @cat /var/lib/hermes/config.yaml
+
+          # Show the Nix-owned layer separately from UI experiments.
+          config-managed:
+              @podman exec hermes cat /etc/hermes-managed/config.yaml
+
+          # Probe the socket as the application user, not as container root.
+          execution-check:
+              systemctl --no-pager status hermes-execution
+              {{execution_exec}} info
+              {{execution_exec}} run --rm --network=none --memory=128m --cpus=1 --pids-limit=64 --cap-drop=ALL --security-opt=no-new-privileges localhost/hermes-sandbox:deployed /bin/sh -ec 'id; python3 --version; test ! -S /var/run/docker.sock; test ! -e /opt/data/auth.json'
+
+          execution-ps:
+              {{execution_exec}} ps -a --filter label=hermes-agent=1
+
+          # Remove only stopped Hermes execution containers.
+          execution-prune:
+              {{execution_exec}} container prune --force --filter label=hermes-agent=1
 
           # Show service output and the persistent gateway log, when present.
           logs:

@@ -43,7 +43,7 @@ in
           extraOptions = [
             "--network=host"
             "--security-opt=no-new-privileges"
-            "--memory=3g"
+            "--memory=1g"
             "--cpus=2"
             "--pids-limit=1024"
             "--stop-timeout=120"
