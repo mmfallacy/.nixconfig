@@ -5,6 +5,8 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-hermes.microvm.vms.${hermes.name}.config = {
+    networking.nftables.enable = true;
+
     # Only Mnemon's gateway may reach the Webapp on the guest network.
     networking.firewall.extraInputRules = ''
       ip saddr ${gateway.ip}/32 tcp dport ${toString hermes.ports.http} accept
