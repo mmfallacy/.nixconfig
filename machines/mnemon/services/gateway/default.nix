@@ -2,7 +2,7 @@
 let
   inherit (config.flake.constants.hosts) heimdall;
   inherit (config.flake.constants.networks) forge;
-  inherit (config.flake.constants.services) gateway openhab frigate mausbot openclaw;
+  inherit (config.flake.constants.services) gateway openhab frigate mausbot openclaw hermes;
   forgeBridge = config.flake.constants.hosts.mnemon.networking.bridges.forge;
 in
 {
@@ -41,6 +41,10 @@ in
         "${openclaw.domain}".extraConfig = ''
           bind ${gateway.ip}
           reverse_proxy http://${openclaw.ip}:${toString openclaw.ports.http}
+        '';
+        "${hermes.domain}".extraConfig = ''
+          bind ${gateway.ip}
+          reverse_proxy http://${hermes.ip}:${toString hermes.ports.http}
         '';
       };
     };

@@ -1,10 +1,15 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.services) hermes;
+  inherit (config.flake.constants.services) gateway hermes;
   tapInterface = "tap-${hermes.name}";
 in
 {
   flake.nixosMachineModules.mnemon-hermes.microvm.vms.${hermes.name}.config = {
+    # Only Mnemon's gateway may reach the Webapp on the guest network.
+    networking.firewall.extraInputRules = ''
+      ip saddr ${gateway.ip}/32 tcp dport ${toString hermes.ports.http} accept
+    '';
+
     microvm.interfaces = [
       {
         type = "tap";
