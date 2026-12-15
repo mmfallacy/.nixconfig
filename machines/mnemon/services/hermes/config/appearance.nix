@@ -4,7 +4,8 @@ let
 in
 {
   flake.nixosMachineModules.mnemon-hermes.microvm.vms.${hermes.name}.config = {
-    # Shared Webapp preferences are opaque strings, separate from config.yaml.
+    custom.hermes.managedSettings.display.resume_last_session = true;
+
     custom.hermes.uiPreferences = {
       "hermes.desktop.agentShell.v1" = "true";
       "hermes-desktop-mode-v1" = "dark";
