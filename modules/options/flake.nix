@@ -56,6 +56,12 @@ in
       description = "Nuci configs are modules that dictate an openwrt setup via nuci/openwrt-nix";
     };
 
+    infrastructureConfig = mkOption {
+      type = attrsOf deferredModule;
+      default = { };
+      description = "Terranix configuration modules keyed by infrastructure target";
+    };
+
     lib = mkOption {
       type = lazyAttrsOf raw;
       default = { };

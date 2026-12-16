@@ -15,6 +15,12 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
+    terranix = {
+      url = "https://github.com/terranix/terranix/archive/refs/tags/2.8.0.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     nixvirt = {
       url = "https://github.com/AshleyYakeley/NixVirt/archive/refs/heads/master.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -112,6 +118,7 @@
             nixvirt
             microvm
             openwrt-nix
+            terranix
             ;
           mypkgs = self.packages.${system};
         };
@@ -130,6 +137,7 @@
       imports = lib.flatten [
         (import-tree ./modules)
         (import-tree ./machines)
+        (import-tree ./infra)
         (import-tree ./packages)
         (import ./templates/default.nix)
       ];
