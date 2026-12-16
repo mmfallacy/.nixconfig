@@ -5,9 +5,17 @@ top: {
       extras,
       ...
     }:
+    let
+      username = "mmfallacy";
+    in
     {
-      hjem.users.mmfallacy = rec {
-        directory = config.users.users.mmfallacy.home;
+      custom.system.netbird-infra = {
+        enable = true;
+        user = username;
+      };
+
+      hjem.users.${username} = rec {
+        directory = config.users.users.${username}.home;
 
         imports = [
           top.config.flake.hjemConfigs.mnemon-base
@@ -35,7 +43,7 @@ top: {
           enable = true;
           users = [
             {
-              username = "mmfallacy";
+              inherit username;
               email = "noreply@mnstrl.xyz";
               signingKey = "~/.ssh/id_ed25519";
               authKey = "~/.ssh/id_ed25519";
@@ -47,7 +55,7 @@ top: {
 
       };
 
-      users.users.mmfallacy = {
+      users.users.${username} = {
         isNormalUser = true;
         description = "Michael M.";
         extraGroups = [
