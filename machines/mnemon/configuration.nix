@@ -28,7 +28,7 @@ top: {
       environment.systemPackages = with pkgs; [
         age
         rsync
-        htop
+        btop
       ];
 
       time.timeZone = "Asia/Manila";
