@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# vim: set ft=sh :
+
+cd infra/netbird
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+cp "$NETBIRD_CONFIG/config.tf.json" "$work/"
+tofu -chdir="$work" providers lock -platform=linux_amd64 -platform=darwin_arm64
+cp "$work/.terraform.lock.hcl" .terraform.lock.hcl

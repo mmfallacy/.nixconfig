@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# vim: set ft=sh :
+
+init_tofu() {
+  cd "$NETBIRD_CONFIG"
+
+  if [[ ! -f .terraform.lock.hcl ]]; then
+    echo 'Missing provider lock. Run nix run .#netbird:lock and add infra/netbird/.terraform.lock.hcl to Git.' >&2
+    return 1
+  fi
+
+  if ! tofu init -input=false -lockfile=readonly "$@"; then
+    echo 'If the provider pin changed, run nix run .#netbird:lock and commit infra/netbird/.terraform.lock.hcl.' >&2
+    return 1
+  fi
+}
+
+prepare() {
+  local token_file=/run/netbird-infra/token
+  local state_dir="$HOME/.local/state/netbird-infra"
+
+  if [[ ! -r "$token_file" || ! -s "$token_file" ]]; then
+    echo "Cannot load the NetBird token from $token_file." >&2
+    echo 'Check the credentials service: systemctl status netbird-infra-credentials' >&2
+    return 1
+  fi
+
+  NB_PAT=$(cat "$token_file")
+  export NB_PAT
+
+  # Keep state and provider data private and outside the read-only Nix store.
+  umask 077
+  install -d -m 700 "$state_dir"
+  export TF_DATA_DIR="$state_dir/.terraform"
+  init_tofu -backend-config="path=$state_dir/terraform.tfstate"
+}

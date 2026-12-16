@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# vim: set ft=sh :
+
+TF_DATA_DIR=$(mktemp -d)
+export TF_DATA_DIR
+trap 'rm -rf -- "$TF_DATA_DIR"' EXIT
+
+init_tofu -backend=false
+tofu validate
