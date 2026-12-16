@@ -6,4 +6,4 @@ export TF_DATA_DIR
 trap 'rm -rf -- "$TF_DATA_DIR"' EXIT
 
 init_tofu -backend=false
-tofu validate
+tofu validate "$@"

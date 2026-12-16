@@ -2,4 +2,4 @@
 # vim: set ft=sh :
 
 prepare
-tofu apply
+tofu apply "$@"
