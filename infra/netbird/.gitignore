@@ -1,0 +1,6 @@
+/token
+.credentials.*
+.terraform/
+*.tfstate*
+*.tfplan
+*.env
