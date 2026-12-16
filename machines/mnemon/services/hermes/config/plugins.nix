@@ -7,11 +7,12 @@ in
     custom.hermes.managedSettings.plugins = {
       enabled = [
         "google"
+      ];
+      disabled = [
         "hermes-mobile-app-connector"
         "qqbot"
         "weixin"
       ];
-      disabled = [ ];
     };
   };
 }
