@@ -9,9 +9,9 @@ let
 in
 {
   perSystem =
-    { system, ... }:
-    {
-      packages."${target}-config" = inputs.terranix.lib.terranixConfiguration {
+    { system, pkgs, ... }:
+    let
+      json = inputs.terranix.lib.terranixConfiguration {
         inherit system;
         extraArgs = {
           inherit inputs;
@@ -19,6 +19,12 @@ in
           mylib = config.flake.lib;
         };
         modules = [ config.flake.infrastructureConfig.${target} ];
+      };
+    in
+    {
+      packages."${target}-config" = pkgs.linkFarm "${target}-config" {
+        ".terraform.lock.hcl" = ./.terraform.lock.hcl;
+        "config.tf.json" = json;
       };
     };
 }
