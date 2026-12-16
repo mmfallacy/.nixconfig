@@ -7,6 +7,9 @@ in
     custom.hermes.managedSettings = {
       # The Webapp uses the CLI toolset policy; skill/memory writes are gated.
       platform_toolsets.cli = [
+        "terminal"
+        "file"
+        "code_execution"
         "web"
         "vision"
         "memory"
@@ -16,9 +19,6 @@ in
       ];
       # Also subtract tools added by GUI capabilities or per-session selections.
       agent.disabled_toolsets = [
-        "terminal"
-        "file"
-        "code_execution"
         "browser"
         "computer_use"
         "connections"
