@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+
+if [[ ! -f token || ! -r token || ! -s token ]]; then
+  echo "Expected a readable, nonempty token file at $PWD/token" >&2
+  exit 1
+fi
+
+temporary=$(mktemp .credentials.XXXXXX)
+trap 'rm -f -- "$temporary"' EXIT
+
+age -R token.recipients token > "$temporary"
+mv -f -- "$temporary" token.age
+printf 'Encrypted token: %s/token.age\n' "$PWD"
