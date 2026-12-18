@@ -7,6 +7,13 @@ in
 {
   flake.nuciConfigs.heimdall = {
     uci.rawUci = [
+      "uci set firewall.netbird_dns=rule"
+      "uci set firewall.netbird_dns.name='Allow-NetBird-DNS'"
+      "uci set firewall.netbird_dns.src='netbird'"
+      "uci set firewall.netbird_dns.proto='tcp udp'"
+      "uci set firewall.netbird_dns.dest_port='53'"
+      "uci set firewall.netbird_dns.target='ACCEPT'"
+
       "uci set firewall.netbird_management=rule"
       "uci set firewall.netbird_management.name='Allow-NetBird-Router-Management'"
       "uci set firewall.netbird_management.src='netbird'"
