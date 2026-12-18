@@ -1,6 +1,8 @@
 {
   flake.infrastructureConfig.netbird.resource.netbird_group = {
-    clients.name = "homelab-clients";
-    routers.name = "homelab-routers";
+    admin.name = "homelab-admin";
+    services.name = "homelab-services";
+    routers.name = "homelab-router";
+    gateway.name = "homelab-gateway";
   };
 }
