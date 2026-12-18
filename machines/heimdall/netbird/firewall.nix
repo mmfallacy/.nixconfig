@@ -2,7 +2,7 @@
 let
   inherit (config.flake.constants.hosts) mnemon;
   inherit (config.flake.constants.networks) forge;
-  inherit (config.flake.constants.services) gateway;
+  inherit (config.flake.constants.services) gateway frigate;
 in
 {
   flake.nuciConfigs.heimdall = {
@@ -22,6 +22,17 @@ in
       "uci set firewall.netbird_gateway.proto='tcp'"
       "uci set firewall.netbird_gateway.dest_port='${toString mnemon.ports.ssh} ${toString gateway.ports.https}'"
       "uci set firewall.netbird_gateway.target='ACCEPT'"
+
+      # WebRTC media goes directly to Frigate, bypassing Caddy.
+      "uci set firewall.netbird_frigate_webrtc=rule"
+      "uci set firewall.netbird_frigate_webrtc.name='Allow-NetBird-Frigate-WebRTC'"
+      "uci set firewall.netbird_frigate_webrtc.src='netbird'"
+      "uci set firewall.netbird_frigate_webrtc.dest='${forge.zone}'"
+      "uci set firewall.netbird_frigate_webrtc.dest_ip='${frigate.ip}'"
+      "uci set firewall.netbird_frigate_webrtc.dest_port='${toString frigate.ports.webrtc}'"
+      "uci set firewall.netbird_frigate_webrtc.proto='tcp udp'"
+      "uci set firewall.netbird_frigate_webrtc.family='ipv4'"
+      "uci set firewall.netbird_frigate_webrtc.target='ACCEPT'"
     ];
   };
 }
