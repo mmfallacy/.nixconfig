@@ -13,15 +13,18 @@ in
     };
 
     netbird_policy.gateway = {
-      name = "homelab-gateway-https";
+      name = "homelab-gateway-web";
       enabled = true;
       rule = [
         {
-          name = "Allow services to access the HTTPS gateway";
+          name = "Allow gateway HTTPS and short-name redirects";
           enabled = true;
           action = "accept";
           protocol = "tcp";
-          ports = [ (toString gateway.ports.https) ];
+          ports = [
+            (toString gateway.ports.http)
+            (toString gateway.ports.https)
+          ];
           bidirectional = false;
           sources = [ "\${netbird_group.services.id}" ];
           destinations = [ "\${netbird_group.gateway.id}" ];

@@ -27,7 +27,7 @@ in
       "uci set firewall.netbird_gateway.dest='${forge.zone}'"
       "uci set firewall.netbird_gateway.dest_ip='${gateway.ip}'"
       "uci set firewall.netbird_gateway.proto='tcp'"
-      "uci set firewall.netbird_gateway.dest_port='${toString mnemon.ports.ssh} ${toString gateway.ports.https}'"
+      "uci set firewall.netbird_gateway.dest_port='${toString mnemon.ports.ssh} ${toString gateway.ports.http} ${toString gateway.ports.https}'"
       "uci set firewall.netbird_gateway.target='ACCEPT'"
 
       # WebRTC media goes directly to Frigate, bypassing Caddy.
