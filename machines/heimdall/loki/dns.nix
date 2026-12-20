@@ -1,6 +1,6 @@
 { config, ... }:
 let
-  inherit (config.flake.constants.services) gateway hermes openclaw;
+  inherit (config.flake.constants.services) agentzero gateway hermes openclaw;
 in
 {
   flake.nuciConfigs.heimdall.uci.rawUci = [
@@ -18,6 +18,13 @@ in
     "uci set dhcp.mnemon_hermes_short=domain"
     "uci set dhcp.mnemon_hermes_short.name='${hermes.shortDomain}'"
     "uci set dhcp.mnemon_hermes_short.ip='${gateway.ip}'"
+
+    "uci set dhcp.mnemon_agentzero_internal=domain"
+    "uci set dhcp.mnemon_agentzero_internal.name='${agentzero.domain}'"
+    "uci set dhcp.mnemon_agentzero_internal.ip='${gateway.ip}'"
+    "uci set dhcp.mnemon_agentzero_short=domain"
+    "uci set dhcp.mnemon_agentzero_short.name='${agentzero.shortDomain}'"
+    "uci set dhcp.mnemon_agentzero_short.ip='${gateway.ip}'"
     "uci commit dhcp"
   ];
 }

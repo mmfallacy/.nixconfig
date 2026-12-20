@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.networks) loki;
-  inherit (config.flake.constants.services) hermes openclaw;
+  inherit (config.flake.constants.services) agentzero hermes openclaw;
 in
 {
   flake.nuciConfigs.heimdall = {
@@ -26,6 +26,12 @@ in
       "uci set dhcp.${hermes.name}.mac='${hermes.mac}'"
       "uci set dhcp.${hermes.name}.ip='${hermes.ip}'"
       "uci set dhcp.${hermes.name}.dns='1'"
+
+      "uci set dhcp.${agentzero.name}=host"
+      "uci set dhcp.${agentzero.name}.name='${agentzero.name}'"
+      "uci set dhcp.${agentzero.name}.mac='${agentzero.mac}'"
+      "uci set dhcp.${agentzero.name}.ip='${agentzero.ip}'"
+      "uci set dhcp.${agentzero.name}.dns='1'"
       "uci commit dhcp"
     ];
   };

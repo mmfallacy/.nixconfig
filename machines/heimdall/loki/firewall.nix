@@ -1,7 +1,7 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) mnemon;
-  inherit (config.flake.constants.services) gateway hermes mausbot openclaw;
+  inherit (config.flake.constants.services) agentzero gateway hermes mausbot openclaw;
   inherit (config.flake.constants.networks) aegis forge loki;
 in
 {
@@ -88,6 +88,20 @@ in
           "uci set firewall.mnemon_hermes_ssh.target='ACCEPT'"
         ];
 
+        allowMnemonSSHToAgentZero = [
+          "uci set firewall.mnemon_agentzero_ssh=rule"
+          "uci set firewall.mnemon_agentzero_ssh.name='Allow-Mnemon-SSH-To-AgentZero'"
+          "uci set firewall.mnemon_agentzero_ssh.src='${forge.zone}'"
+          "uci set firewall.mnemon_agentzero_ssh.src_ip='${mnemon.ip}'"
+          "uci set firewall.mnemon_agentzero_ssh.src_mac='${mnemon.mac}'"
+          "uci set firewall.mnemon_agentzero_ssh.dest='${loki.zone}'"
+          "uci set firewall.mnemon_agentzero_ssh.dest_ip='${agentzero.ip}'"
+          "uci set firewall.mnemon_agentzero_ssh.dest_port='22'"
+          "uci set firewall.mnemon_agentzero_ssh.proto='tcp'"
+          "uci set firewall.mnemon_agentzero_ssh.family='ipv4'"
+          "uci set firewall.mnemon_agentzero_ssh.target='ACCEPT'"
+        ];
+
         allowGatewayToMausbot = [
           "uci set firewall.gateway_mausbot=rule"
           "uci set firewall.gateway_mausbot.name='Allow-Gateway-To-Mausbot'"
@@ -130,6 +144,20 @@ in
           "uci set firewall.gateway_hermes.target='ACCEPT'"
         ];
 
+        allowGatewayToAgentZero = [
+          "uci set firewall.gateway_agentzero=rule"
+          "uci set firewall.gateway_agentzero.name='Allow-Gateway-To-AgentZero'"
+          "uci set firewall.gateway_agentzero.src='${forge.zone}'"
+          "uci set firewall.gateway_agentzero.src_ip='${gateway.ip}'"
+          "uci set firewall.gateway_agentzero.src_mac='${mnemon.mac}'"
+          "uci set firewall.gateway_agentzero.dest='${loki.zone}'"
+          "uci set firewall.gateway_agentzero.dest_ip='${agentzero.ip}'"
+          "uci set firewall.gateway_agentzero.dest_port='${toString agentzero.ports.http}'"
+          "uci set firewall.gateway_agentzero.proto='tcp'"
+          "uci set firewall.gateway_agentzero.family='ipv4'"
+          "uci set firewall.gateway_agentzero.target='ACCEPT'"
+        ];
+
       in
       lib.flatten [
         "uci set firewall.loki=zone"
@@ -146,9 +174,11 @@ in
         allowMnemonSSHToMausbot
         allowMnemonSSHToOpenclaw
         allowMnemonSSHToHermes
+        allowMnemonSSHToAgentZero
         allowGatewayToMausbot
         allowGatewayToOpenclaw
         allowGatewayToHermes
+        allowGatewayToAgentZero
 
         "uci commit firewall"
       ];
