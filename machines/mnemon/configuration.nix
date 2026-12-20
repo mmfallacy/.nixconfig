@@ -9,7 +9,7 @@ top: {
         top.config.flake.nixosMachineModules.mnemon-openhab
         top.config.flake.nixosMachineModules.mnemon-hermes
         # top.config.flake.nixosMachineModules.mnemon-mausbot
-        top.config.flake.nixosMachineModules.mnemon-openclaw
+        # top.config.flake.nixosMachineModules.mnemon-openclaw
         # top.config.flake.nixosMachineModules.mnemon-haos
       ];
 
