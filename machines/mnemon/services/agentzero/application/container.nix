@@ -11,7 +11,8 @@ in
     in
     {
       systemd.tmpfiles.rules = [
-        "d /var/lib/agentzero 0700 root root -"
+        # Sandbox UIDs must traverse /a0/usr to reach /shared and /workspace.
+        "d /var/lib/agentzero 0711 root root -"
         "d /var/lib/agentzero-sandboxes 0700 root root -"
       ];
 
