@@ -1,0 +1,26 @@
+<script type="module">
+  import { callJsonApi } from "/js/api.js";
+
+  const config = await callJsonApi("plugins", {
+    action: "get_config",
+    plugin_name: "appearance-overhaul",
+  });
+  if (config.ok && Array.isArray(config.data.hidden_blocks)) {
+    document.documentElement.dataset.appearanceOverhaul = config.data.hidden_blocks.join(" ");
+  }
+</script>
+
+<style>
+  [data-appearance-overhaul~="quick-actions"] .welcome-container [data-welcome-block="quick-actions"],
+  [data-appearance-overhaul~="accounts"] .welcome-container [data-welcome-block="accounts"],
+  [data-appearance-overhaul~="channels"] .welcome-container [data-welcome-block="channels"],
+  [data-appearance-overhaul~="system"] .welcome-container [data-welcome-block="system"] {
+    display: none !important;
+  }
+
+  .welcome-container .welcome-intro {
+    grid-column: 1 / -1;
+    width: min(100%, 48rem);
+    justify-self: center;
+  }
+</style>

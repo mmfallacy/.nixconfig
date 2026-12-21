@@ -1,0 +1,4 @@
+name: appearance-overhaul
+title: Appearance Overhaul
+description: Minimal Agent Zero welcome screen managed by Nix.
+version: "1.0.0"

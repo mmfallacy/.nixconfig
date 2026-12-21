@@ -5,6 +5,13 @@ in
 {
   flake.nixosMachineModules.mnemon-agentzero.microvm.vms.${agentzero.name}.config = {
     custom.agentzero.managedPlugins = {
+      appearance-overhaul.settings.hidden_blocks = [
+        "quick-actions"
+        "accounts"
+        "channels"
+        "system"
+      ];
+
       # ACP is always loaded; disable sessions and direct chat through its settings.
       _a0_acp.settings = {
         enabled = false;
