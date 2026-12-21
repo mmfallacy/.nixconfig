@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$0")"
+
+temporary=$(mktemp .credentials.XXXXXX)
+trap 'rm -f -- "$temporary"' EXIT
+age -R agentzero.recipients agentzero.env > "$temporary"
+mv -f -- "$temporary" agentzero.env.age
