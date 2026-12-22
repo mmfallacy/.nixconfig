@@ -1,12 +1,22 @@
 { config, ... }:
 let
   inherit (config.flake.constants.hosts) mnemon;
-  inherit (config.flake.constants.networks) forge;
+  inherit (config.flake.constants.networks) aegis forge wsl-vms;
   inherit (config.flake.constants.services) gateway frigate;
 in
 {
   flake.nuciConfigs.heimdall = {
     uci.rawUci = [
+      "uci set firewall.aegis_wsl_vms=rule"
+      "uci set firewall.aegis_wsl_vms.name='Allow-Aegis-WSL-VMs'"
+      "uci set firewall.aegis_wsl_vms.src='${aegis.zone}'"
+      "uci set firewall.aegis_wsl_vms.src_ip='${aegis.subnet}'"
+      "uci set firewall.aegis_wsl_vms.dest='netbird'"
+      "uci set firewall.aegis_wsl_vms.dest_ip='${wsl-vms.subnet}'"
+      "uci set firewall.aegis_wsl_vms.family='ipv4'"
+      "uci set firewall.aegis_wsl_vms.proto='all'"
+      "uci set firewall.aegis_wsl_vms.target='ACCEPT'"
+
       "uci set firewall.netbird_dns=rule"
       "uci set firewall.netbird_dns.name='Allow-NetBird-DNS'"
       "uci set firewall.netbird_dns.src='netbird'"

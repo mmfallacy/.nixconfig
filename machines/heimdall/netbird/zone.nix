@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.flake.constants.networks) aegis wsl-vms;
+in
 {
   flake.nuciConfigs.heimdall = {
     uci.packages = [ "netbird" ];
@@ -11,6 +15,9 @@
       "uci set firewall.netbird.input='REJECT'"
       "uci set firewall.netbird.output='ACCEPT'"
       "uci set firewall.netbird.forward='REJECT'"
+      "uci set firewall.netbird.masq='1'"
+      "uci set firewall.netbird.masq_src='${aegis.subnet}'"
+      "uci set firewall.netbird.masq_dest='${wsl-vms.subnet}'"
     ];
   };
 }
