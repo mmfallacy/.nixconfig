@@ -6,6 +6,8 @@ top: {
     }:
     {
       hjem.users.mmfallacy = {
+        custom.home.crosspaste.enable = true;
+
         imports = [
           top.config.flake.hjemConfigs.minima-base
           top.config.flake.hjemConfigs.minima-nixos-qemu-wsl
