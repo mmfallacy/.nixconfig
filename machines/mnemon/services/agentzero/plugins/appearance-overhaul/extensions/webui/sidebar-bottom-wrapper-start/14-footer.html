@@ -1,0 +1,35 @@
+<footer class="appearance-footer" x-data>
+  <button type="button" @click="openModal('components/plugins/list/plugin-list.html')">
+    <x-icon name="extension"></x-icon>Plugins
+  </button>
+  <details x-data="{ wrapper: $el.closest('.sidebar-bottom-wrapper') }"
+    x-init="$el.append(wrapper.querySelector(':scope > x-component[path*=preferences-panel]'))"
+    x-destroy="wrapper.append($el.querySelector('x-component[path*=preferences-panel]'))">
+    <summary><x-icon name="settings"></x-icon>Settings</summary>
+    <button type="button" @click="openModal('settings/settings.html')">Settings</button>
+    <button type="button" aria-controls="preferences-collapse"
+      :aria-expanded="$store.sidebar.isSectionOpen('preferences')"
+      @click="$store.sidebar.toggleSection('preferences')">Preferences</button>
+  </details>
+  <details>
+    <summary><x-icon name="more_horiz"></x-icon>System</summary>
+    <button type="button" x-show="$store.chats.loggedIn" @click="$confirmClick($event, () => $store.chats.logout())">
+      <x-icon name="logout"></x-icon>Logout
+    </button>
+    <button type="button" @click="$confirmClick($event, () => $store.chats.restart())">
+      <x-icon name="restart_alt"></x-icon>Restart A0
+    </button>
+    <a href="https://github.com/agent0ai/agent-zero" target="_blank" rel="noopener noreferrer">
+      <x-icon name="open_in_new"></x-icon>Agent Zero on GitHub
+    </a>
+    <a href="https://space-agent.ai/" target="_blank" rel="noopener noreferrer">
+      <x-icon name="rocket_launch"></x-icon>Space Agent
+    </a>
+  </details>
+</footer>
+<style>
+  #left-panel .sidebar-bottom-wrapper:has(.appearance-footer) > .version-info,
+  #left-panel .appearance-footer .pref-header { display: none; }
+  #left-panel .appearance-footer .pref-section { padding: 0; }
+  #left-panel .appearance-footer details > :is(button, a) { padding-inline-start: 1.25rem; }
+</style>

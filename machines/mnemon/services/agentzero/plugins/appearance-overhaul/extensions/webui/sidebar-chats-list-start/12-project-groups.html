@@ -1,0 +1,134 @@
+<script type="module">
+  import { store as folders } from "/plugins/_sidebar_folders/webui/sidebar-folders-store.js";
+  import { placeMenu } from "/plugins/appearance-overhaul/extensions/webui/shared/sidebar-popover.js";
+
+  // The native folder renderer extracts a global pinned section. Its row sorter
+  // already puts pins first, so retain those rows in their original projects.
+  Alpine.data("appearanceGroups", () => {
+    const nativeSections = folders.sections;
+    function sections(kind, previous, search) {
+      if (kind !== "chat" || !this.config.folder_view) {
+        return nativeSections.call(this, kind, previous, search);
+      }
+      const view = Object.create(this, {
+        pinnedRows: { value: () => [] },
+        isPinnedRow: { value: () => false },
+        groups: { value: (...args) => {
+          const groups = this.groups.call(view, ...args);
+          const other = groups.find(group => group.id === "");
+          if (other) other.title = "Other chats";
+          return groups;
+        } },
+      });
+      return nativeSections.call(view, kind, previous, search);
+    }
+
+    return {
+      get selection() {
+        const current = folders.rootChat(this.$store.chats.selected);
+        return current ? `${current.id}:${current.project?.name || ""}` : null;
+      },
+      init() {
+        folders.sections = sections;
+        // Native folder actions already include New chat, pin, edit and files.
+        this.$watch("$store.sidebarFolders.menuTrigger", trigger => {
+          if (folders.menu !== "project" || !trigger?.closest("#chats-section")) return;
+          this.$nextTick(() => {
+            const menu = this.$el.closest("#chats-section")?.querySelector('[data-folder-menu="project"]');
+            if (menu && folders.menuTrigger === trigger) placeMenu(trigger, menu);
+          });
+        });
+        this.$watch("selection", () => this.revealCurrent());
+        this.revealCurrent();
+      },
+      revealCurrent() {
+        const current = folders.rootChat(this.$store.chats.selected);
+        if (!current) return;
+        const id = current.project?.name || "";
+        if (!folders.isOpen("chat", id)) folders.toggleFolder("chat", id);
+      },
+      destroy() {
+        if (folders.sections === sections) folders.sections = nativeSections;
+      },
+    };
+  });
+</script>
+
+<div hidden x-data="appearanceGroups"
+  x-effect="if (!$store.projects.projectList.length && !$store.sidebarFolders.isOpen('chat', '')) $store.sidebarFolders.toggleFolder('chat', '')"
+  :data-unassigned-only="!$store.projects.projectList.length"></div>
+
+<style>
+  #left-panel #chats-section .chats-list-container { margin: 0; }
+  #left-panel #chats-section .chats-list-container .section-header-row {
+    margin-inline: 0;
+    padding-inline-start: var(--side-row-inset);
+  }
+  #chats-section .chat-container:not(.chat-has-children) .chat-list-button {
+    padding-inline-start: var(--side-row-inset);
+  }
+  #left-panel #chats-section .chats-config-list {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+  #left-panel #chats-section .sidebar-folder-row,
+  #left-panel #chats-section .chat-container {
+    min-height: var(--side-row);
+    background: transparent;
+  }
+  #chats-section .sidebar-folder-toggle {
+    min-height: var(--side-row);
+    padding-inline: var(--side-row-inset);
+    gap: 0.625rem;
+  }
+  #chats-section .project-color-ball:not(.heartbeat),
+  #left-panel #chats-section .sidebar-folder-action:not([aria-haspopup]) {
+    display: none;
+  }
+  #left-panel #chats-section .sidebar-folder-row button.sidebar-folder-action[aria-haspopup],
+  #left-panel #chats-section .section-header-row .chats-header-actions button.btn-icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.875rem;
+    min-height: var(--side-row);
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: inherit;
+  }
+  #chats-section .sidebar-folder-action x-icon[name="more_vert"] {
+    transform: rotate(90deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #chats-section .sidebar-folder-row:not(:hover, :focus-within)
+      .sidebar-folder-action[aria-expanded="false"] {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  #chats-section .sidebar-folder-threads { margin-inline-start: 0; }
+  #chats-section .sidebar-folder-thread { padding: 0; }
+  #chats-section .chat-list-button .heartbeat {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  #chats-section .chat-name {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--color-text-muted);
+  }
+  #chats-section .chat-selected .chat-name { color: var(--color-text); }
+  #chats-section :is(.chat-container, .sidebar-folder-row) x-icon { opacity: 0.7; }
+  #chats-section :is(.chat-container, .sidebar-folder-row):is(:hover, :focus-within) x-icon {
+    opacity: 1;
+  }
+  #chats-section:has([data-unassigned-only="true"]) [data-folder-id=""] > .sidebar-folder-row {
+    display: none;
+  }
+</style>

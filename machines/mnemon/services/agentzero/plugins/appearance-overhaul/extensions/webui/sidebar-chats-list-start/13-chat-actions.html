@@ -1,0 +1,80 @@
+<style>
+  /* The native Close and More buttons are replaced by one row trigger. */
+  #left-panel #chats-section .chat-container:has(.appearance-actions) > .chat-list-action-btn {
+    display: none;
+  }
+  #left-panel .chat-row-label:has(.appearance-actions) {
+    display: flex;
+    align-items: center;
+  }
+  #left-panel .chat-row-label:has(.is-editing) .chat-list-button { display: none; }
+  #left-panel .chat-row-label > x-extension:has(.appearance-actions),
+  #left-panel .chat-row-label x-component:has(> .appearance-actions) { display: contents; }
+  #left-panel .appearance-actions {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+  #left-panel .appearance-actions.is-editing { flex: 1; }
+  #left-panel .appearance-actions input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.375rem;
+    font: inherit;
+    background: var(--color-panel);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+  #left-panel .appearance-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.875rem;
+    min-height: var(--side-row);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #left-panel .chat-container:not(:hover, :focus-within, :has(:popover-open)) .appearance-more {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  #left-panel :is(.appearance-popover, [data-folder-menu="project"]) {
+    position: fixed;
+    inset: auto;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 8px;
+    width: min(13rem, 100vw - 24px);
+    max-height: calc(100dvh - 24px) !important;
+    color: var(--color-text);
+    background: var(--color-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 18%);
+  }
+  #left-panel :is(.appearance-popover, [data-folder-menu="project"]) button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 48px;
+    padding-inline: 0.75rem;
+    border: 0;
+    border-radius: var(--border-radius);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  #left-panel :is(.appearance-popover, [data-folder-menu="project"]) button:is(:hover, :focus-visible) {
+    background: var(--color-background-hover);
+  }
+</style>

@@ -1,0 +1,57 @@
+<div class="appearance-options" x-data @keydown.escape.stop="$refs.options.hidePopover()"
+  x-effect="if (!$store.sidebar.isOpen) $refs.options?.hidePopover()">
+  <x-component path="/plugins/appearance-overhaul/extensions/webui/sidebar/10-new-project.html"></x-component>
+  <button class="btn-icon-action" type="button" aria-label="Chats list options" title="Chats list options"
+    popovertarget="appearance-chat-options" @click.stop>
+    <x-icon name="more_horiz"></x-icon>
+  </button>
+  <div id="appearance-chat-options" x-ref="options" popover="auto" role="group" aria-label="Chats list options"
+    @toggle="if ($event.newState === 'open') {
+      const rect = $el.previousElementSibling.getBoundingClientRect();
+      $el.style.left = Math.max(12, rect.right - $el.offsetWidth) + 'px';
+      $el.style.top = Math.max(12, Math.min(rect.bottom + 8, innerHeight - $el.offsetHeight - 12)) + 'px';
+    }">
+    <button type="button" @click="$refs.options.hidePopover(); $store.projects.openProjectsModal()">
+      <x-icon name="snippet_folder"></x-icon>Manage projects
+    </button>
+    <button type="button" @click="$refs.options.hidePopover(); $store.chats.loadChats()">
+      <x-icon name="folder_open"></x-icon>Load chat
+    </button>
+    <button type="button" x-show="$store.chats.selected" @click="$refs.options.hidePopover(); $store.chats.saveChat()">
+      <x-icon name="save"></x-icon>Save current chat
+    </button>
+    <button type="button" x-show="$store.chats.selected"
+      @click="$confirmClick($event, () => { $refs.options.hidePopover(); $store.chats.resetChat() })">
+      <x-icon name="delete_sweep"></x-icon>Clear current chat
+    </button>
+  </div>
+</div>
+<style>
+  #chats-section .chats-header-actions > x-extension { display: flex; align-items: center; }
+  #chats-section .appearance-options, #chats-section .appearance-options > x-component { display: contents; }
+  #chats-section .section-header-row { min-height: var(--side-row); }
+  #appearance-chat-options {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    padding: 0.5rem;
+    max-height: calc(100dvh - 24px);
+    background: var(--color-panel);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+  }
+  #appearance-chat-options button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: var(--side-row);
+    gap: 0.5rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  #appearance-chat-options button:hover { background: var(--color-background-hover); }
+</style>

@@ -1,0 +1,143 @@
+<div class="appearance-shell" x-data="{ panel: $el.closest('#left-panel') }"
+  x-destroy="panel.inert = false"
+  x-effect="panel.inert = !$store.sidebar.isOpen"
+  x-init="$watch('$store.sidebar.isOpen', open => {
+    if (!open) {
+      $store.sidebar.rowMenuClose();
+      $store.sidebarFolders?.dismissMenus();
+    }
+    $nextTick(() => document.getElementById(open ? 'appearance-close' : 'appearance-open')?.focus({ preventScroll: true }));
+  })">
+  <template x-teleport="body">
+    <button id="appearance-open" type="button" aria-label="Open sidebar" aria-controls="left-panel"
+      x-show="!$store.sidebar.isOpen" @click="$store.sidebar.toggle()">
+      <x-icon name="menu"></x-icon>
+    </button>
+  </template>
+  <div class="appearance-top">
+    <x-component path="/plugins/appearance-overhaul/extensions/webui/sidebar/11-chat-controls.html"></x-component>
+    <button id="appearance-close" type="button" aria-label="Close sidebar" aria-controls="left-panel"
+      @click="$store.sidebar.toggle()"><x-icon name="menu_open"></x-icon></button>
+  </div>
+  <x-component path="/plugins/appearance-overhaul/extensions/webui/sidebar/09-workspace.html"></x-component>
+</div>
+
+<style>
+  #left-panel:has(.appearance-shell) {
+    --side-row: 2.5rem;
+    --side-inset: 0.75rem;
+    --side-row-inset: 0.5rem;
+    justify-content: flex-start;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  @media (pointer: coarse), (max-width: 768px) {
+    #left-panel:has(.appearance-shell) { --side-row: 44px; }
+  }
+
+  #left-panel.hidden:has(.appearance-shell) { visibility: hidden; }
+  .sidebar-shell:has(.appearance-workspace):has(.appearance-footer):has(.appearance-options):has(.appearance-search) .sidebar-header-stack {
+    display: none;
+  }
+  #appearance-open {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 1002;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--border-radius);
+    color: var(--color-text);
+    background: var(--color-panel);
+    cursor: pointer;
+  }
+  @media (max-width: 768px) {
+    #sidebar-overlay .sidebar-overlay.visible {
+      position: fixed;
+      inset: 0;
+      display: block;
+      background: rgb(0 0 0 / 25%);
+      opacity: 1;
+      z-index: 1002;
+    }
+  }
+
+  #left-panel:has(.appearance-shell) > :is(#sidebar-start, .left-panel-bottom) {
+    flex: none;
+    overflow: visible;
+  }
+  #left-panel:has(.appearance-shell) > .left-panel-top {
+    flex: 1 0 10rem;
+    min-height: 10rem;
+    margin-top: 0;
+    padding: 0 var(--side-inset);
+    overflow: visible;
+  }
+  /* Folder controls otherwise widen the panel beyond its parent's insets. */
+  #left-panel:has(.appearance-shell) > .left-panel-top > #chats-section {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 6rem;
+  }
+  #left-panel:has(.appearance-shell) #extensions-section:has(.tasks-list-root) {
+    max-height: none;
+    padding-top: 0;
+  }
+  #left-panel:has(.appearance-shell) .tasks-list-root { display: none; }
+  #left-panel .appearance-shell, #left-panel .appearance-footer {
+    display: block;
+    flex: none;
+    padding: var(--side-inset);
+  }
+  .appearance-top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--side-row);
+    row-gap: 0.5rem;
+  }
+  .appearance-top > x-component { display: contents; }
+  #appearance-close { grid-area: 1 / 2; }
+  #left-panel :is(.appearance-shell, .appearance-footer) :is(button, summary, a):not(.pref-section *) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--side-row);
+    padding: 0 var(--side-row-inset);
+    background: transparent;
+    border: 0;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    text-align: start;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  #left-panel :is(.appearance-shell, .appearance-footer) :is(button, summary, a):not(.pref-section *):hover {
+    background: var(--color-background-hover);
+  }
+  #left-panel :is(.appearance-shell, .appearance-footer) x-icon {
+    flex: none;
+    font-size: 1.125rem;
+    opacity: 0.7;
+  }
+  #left-panel :is(.appearance-shell, .appearance-footer) :is(:hover, :focus-visible) > x-icon { opacity: 1; }
+  #left-panel #appearance-close { justify-content: center; }
+  #left-panel :is(.appearance-shell, .appearance-footer) summary::after {
+    content: "";
+    margin-inline-start: auto;
+    width: 0.375rem;
+    height: 0.375rem;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: rotate(-45deg);
+  }
+  #left-panel :is(.appearance-shell, .appearance-footer) details[open] > summary::after {
+    transform: rotate(45deg);
+  }
+</style>

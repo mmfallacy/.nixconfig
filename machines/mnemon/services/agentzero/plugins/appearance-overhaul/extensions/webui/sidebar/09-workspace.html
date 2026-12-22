@@ -1,0 +1,32 @@
+<details class="appearance-workspace" x-data="{ mobile: $store.sidebar.isMobile() }"
+  x-init="$el.open = !mobile"
+  @resize.window="if (mobile !== $store.sidebar.isMobile()) { mobile = !mobile; $el.open = !mobile }"
+  x-effect="if ($store.sidebar.isOpen && mobile) $el.open = false">
+  <summary><x-icon name="folder_open"></x-icon>Workspace</summary>
+  <nav aria-label="Workspace">
+    <button type="button" @click="$store.chats.deselectChat(); $store.sidebar.close()">
+      <x-icon name="home"></x-icon>Dashboard
+    </button>
+    <button type="button" @click="$store.chatInput.browseFiles()">
+      <x-icon name="folder"></x-icon>Files
+    </button>
+    <button type="button" class="appearance-memory" @click="openModal('/plugins/_memory/webui/memory-dashboard.html')">
+      <x-icon name="psychology"></x-icon>Memory
+    </button>
+    <button type="button" class="appearance-tasks" @click="openModal('/plugins/_scheduler/webui/scheduler/scheduler-modal.html')">
+      <x-icon name="schedule"></x-icon>Scheduled tasks
+    </button>
+    <button type="button" class="appearance-time-travel" @click="document.getElementById('time-travel-dropdown').click()">
+      <x-icon name="history"></x-icon>Time Travel
+    </button>
+  </nav>
+</details>
+<style>
+  .appearance-workspace { margin-top: 0.75rem; }
+  .appearance-workspace nav { margin-top: 0.5rem; }
+  .sidebar-shell:not(:has(#memory-dash-dropdown)) #left-panel .appearance-memory,
+  .sidebar-shell:not(:has(#tasks-dropdown)) #left-panel .appearance-tasks,
+  .sidebar-shell:not(:has(#time-travel-dropdown)) #left-panel .appearance-time-travel {
+    display: none;
+  }
+</style>

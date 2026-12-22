@@ -1,0 +1,95 @@
+<script type="module">
+  import { callJsonApi } from "/js/api.js";
+  import { toastFrontendError } from "/components/notifications/notification-store.js";
+  import { store as naming } from "/plugins/_chat_naming/webui/chat-naming-store.js";
+
+  import { placeMenu } from "/plugins/appearance-overhaul/extensions/webui/shared/sidebar-popover.js";
+
+  Alpine.data("appearanceChatActions", () => ({
+    editing: false,
+    saving: false,
+    draft: "",
+    init() {
+      const title = this.$el.closest(".chat-row-label").querySelector(".chat-list-button");
+      title.tabIndex = 0;
+      title.setAttribute("role", "button");
+      title.addEventListener("keydown", this.activate);
+      title.addEventListener("click", this.closeMobile);
+    },
+    destroy() {
+      const title = this.$el.closest(".chat-row-label")?.querySelector(".chat-list-button");
+      if (!title) return;
+      title.removeEventListener("keydown", this.activate);
+      title.removeEventListener("click", this.closeMobile);
+      title.removeAttribute("role");
+      title.removeAttribute("tabindex");
+    },
+    closeMobile() {
+      Alpine.store("sidebar").close();
+    },
+    activate(event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.currentTarget.click();
+    },
+    opened() {
+      placeMenu(this.$refs.trigger, this.$refs.menu);
+      this.$refs.rename.focus({ preventScroll: true });
+    },
+    rename() {
+      this.$refs.menu.hidePopover();
+      this.draft = this.$store.chats.displayName(this.context);
+      this.editing = true;
+      this.$nextTick(() => {
+        this.$refs.field.focus({ preventScroll: true });
+        this.$refs.field.select();
+      });
+    },
+    finish() {
+      this.editing = false;
+      this.$nextTick(() => this.$refs.trigger.focus({ preventScroll: true }));
+    },
+    async save() {
+      const name = this.draft.trim();
+      if (this.saving || !name) return;
+      const item_id = this.context.id;
+      this.saving = true;
+      try {
+        const response = await callJsonApi("/plugins/_chat_naming/chat_name", {
+          action: "save", kind: "chat", item_id, name,
+        });
+        // Update this row and its branch label without changing the modal's target.
+        if (response?.ok === false) throw new Error(response.error || "Failed to rename chat.");
+        naming.updateLocalName.call({ kind: "chat", itemId: item_id }, response?.name || name);
+        this.finish();
+      } catch (error) {
+        toastFrontendError(error.message || "Failed to rename chat.", "Chat Naming");
+      } finally {
+        this.saving = false;
+      }
+    },
+  }));
+</script>
+
+<div class="appearance-actions" x-data="appearanceChatActions" x-id="['chat-actions']"
+  :class="{ 'is-editing': editing }" @click.stop @keydown.stop
+  x-effect="if (!$store.sidebar.isOpen) { $refs.menu?.hidePopover(); editing = false }">
+  <input x-show="editing" x-ref="field" type="text" maxlength="100" aria-label="Chat name"
+    x-model="draft" :readonly="saving" @keydown.enter.prevent="if (!$event.isComposing) save()"
+    @keydown.escape.prevent="if (!saving) finish()" @blur="if (!saving) editing = false">
+  <button type="button" class="appearance-more" aria-label="More chat actions" x-ref="trigger"
+    :popovertarget="$id('chat-actions')" x-show="!editing">
+    <x-icon name="more_horiz"></x-icon>
+  </button>
+  <div x-ref="menu" :id="$id('chat-actions')" popover="auto" role="group" aria-label="Chat actions"
+    class="appearance-popover" @toggle="if ($event.newState === 'open') opened()">
+    <button type="button" x-ref="rename" @click="rename()"><x-icon name="edit"></x-icon>Rename</button>
+    <button type="button" @click="$refs.menu.hidePopover(); $store.pinToTop.togglePin('chat', context.id); finish()">
+      <x-icon name="push_pin"></x-icon>
+      <span x-text="$store.pinToTop.isPinned('chat', context.id) ? 'Unpin' : 'Pin'"></span>
+    </button>
+    <button type="button" @click="$confirmClick($event, () => { $refs.menu.hidePopover(); $store.chats.killChat(context.id) })">
+      <x-icon name="close"></x-icon>Close chat
+    </button>
+  </div>
+</div>

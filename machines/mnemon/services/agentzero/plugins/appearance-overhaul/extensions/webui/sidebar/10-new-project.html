@@ -1,0 +1,41 @@
+<button type="button" class="btn-icon-action appearance-new-project" aria-label="New project" title="New project" x-data="{ busy: false }"
+  :disabled="busy" @click="async () => {
+    const projects = $store.projects;
+    busy = true;
+    try {
+      await projects.loadProjectsList();
+      const before = new Set(projects.projectList.map(project => project.name));
+      await projects.openCreateModal();
+      const created = projects.projectList.find(project => !before.has(project.name));
+      if (!created) return;
+      const folders = $store.sidebarFolders;
+      folders.clearSearch();
+      if (!$store.sidebar.isSectionOpen('chats')) $store.sidebar.toggleSection('chats');
+      if (!folders.isOpen('chat', created.name)) folders.toggleFolder('chat', created.name);
+      $nextTick(() => {
+        const rows = document.querySelectorAll('#chats-section [data-folder-id]');
+        Array.from(rows).find(row => row.dataset.folderId === created.name)?.scrollIntoView({ block: 'nearest' });
+      });
+    } finally {
+      busy = false;
+    }
+  }">
+  <x-icon name="add"></x-icon>
+</button>
+<style>
+  body:has(#chats-section .appearance-new-project) #time-date-container .project-dropdown-container {
+    display: none;
+  }
+  [data-modal-path$="projects/project-create.html"] .projects-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  [data-modal-path$="projects/project-create.html"] .projects-form-group > * { margin-block: 0; }
+  [data-modal-path$="projects/project-create.html"] .buttons-right {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+    gap: 0.5rem;
+  }
+</style>
