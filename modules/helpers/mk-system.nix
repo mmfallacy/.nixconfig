@@ -31,19 +31,22 @@
         };
       };
       selected = platforms.${platform};
+      extras = mkExtras system;
     in
     selected.build {
       inherit system;
       specialArgs = {
-        inherit inputs;
-        extras = mkExtras system;
+        inherit inputs extras;
         mylib = config.flake.lib;
       };
       modules = [
         {
           imports = [ selected.systemModule ];
           hjem.extraModules = [ config.flake.hjemModules.all ];
-          hjem.specialArgs.mylib = config.flake.lib;
+          hjem.specialArgs = {
+            inherit extras;
+            mylib = config.flake.lib;
+          };
         }
       ]
       ++ modules
