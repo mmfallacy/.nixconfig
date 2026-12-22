@@ -14,6 +14,7 @@
       subnet = "192.168.1.0/24";
       ssid = "Heimdall-Aegis";
     };
+    wsl-vms.subnet = "192.168.122.0/24";
     forge = {
       name = "forge";
       zone = "forge";
