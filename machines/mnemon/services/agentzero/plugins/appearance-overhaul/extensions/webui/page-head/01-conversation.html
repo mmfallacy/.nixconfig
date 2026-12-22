@@ -1,0 +1,32 @@
+<style>
+  /* Also used by the composer and progress strip. */
+  #right-panel {
+    --chat-inset: 1.25rem;
+  }
+
+  @media (max-width: 768px) {
+    #right-panel {
+      --chat-inset: 0.75rem;
+    }
+  }
+
+  #right-panel #chat-history {
+    /* Native breakpoint rules mark both horizontal paddings important. */
+    padding-inline: var(--chat-inset) !important;
+  }
+
+  #chat-history > .message-group {
+    width: min(100%, 48rem);
+    min-width: 0;
+    margin-inline: auto;
+    margin-block: 0;
+  }
+
+  #chat-history > .message-group-right {
+    margin-block: 2rem 1rem;
+  }
+
+  #chat-history :is(.message-user, .message-agent-response) {
+    padding-inline: 0;
+  }
+</style>

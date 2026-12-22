@@ -1,0 +1,33 @@
+<style>
+  .welcome-composer .input-row {
+    box-sizing: border-box;
+    border-radius: 1.4rem;
+    box-shadow: none;
+    padding-block: 0.65rem;
+  }
+
+  .welcome-composer .input-row:focus-within {
+    border-color: var(--color-text-muted);
+  }
+
+  #right-panel #input-section {
+    gap: 0;
+    padding: 0 var(--chat-inset) 0.75rem;
+  }
+
+  #right-panel #progress-bar-box {
+    padding: 0.5rem var(--chat-inset) 0;
+  }
+
+  #progress-bar-box .model-switcher-container {
+    padding-bottom: 0.5rem;
+  }
+
+  /* The goal template stays mounted even without a visible goal. */
+  #right-panel #progress-bar-box .goal-strip-root:not(:has(> .goal-strip)),
+  #input-section .chat-bottom-actions-bar > .text-button[\@click*="pauseAgent"],
+  #input-section .chat-bottom-actions-bar > #nudges_window,
+  #input-section #chat-input-bottom-actions-start .text-button[\@click*="compactStore.fetchStats"] {
+    display: none;
+  }
+</style>

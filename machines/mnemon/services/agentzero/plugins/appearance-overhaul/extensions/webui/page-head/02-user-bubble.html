@@ -1,0 +1,23 @@
+<style>
+  #chat-history .message-user {
+    margin-bottom: 0;
+  }
+
+  #chat-history .message-user .message-text {
+    background-color: var(--color-message-bg);
+    border: 0;
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+
+  @media (max-width: 768px) {
+    #chat-history .user-container {
+      padding-left: 0;
+    }
+
+    #chat-history .message-user .message-text {
+      box-sizing: border-box;
+      max-width: 90%;
+    }
+  }
+</style>

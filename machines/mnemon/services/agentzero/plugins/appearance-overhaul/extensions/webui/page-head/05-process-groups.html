@@ -1,0 +1,134 @@
+<style>
+  #chat-history .process-group-header {
+    align-self: flex-start;
+    max-width: 100%;
+    background: transparent;
+    border: 0;
+    opacity: 0.7;
+  }
+
+  #chat-history .process-group-header:is(:hover, :focus, :has(.metric-notifications:not([hidden]), .WRN, .ERR, .HNT)) {
+    opacity: 1;
+  }
+
+  #chat-history .process-group:has(.process-step.ERR) > .process-group-header {
+    opacity: 1;
+    color: var(--color-error-text);
+  }
+
+  #chat-history .process-group:has(.process-step.ERR) > .process-group-header .group-title {
+    color: inherit;
+  }
+
+  #chat-history .process-group-header .group-title {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    opacity: 1;
+  }
+
+  #chat-history .process-group-header .group-metrics {
+    margin-left: 0.5rem;
+  }
+
+  #chat-history .process-group-header .step-badge:is(.GEN, .END, .USE, .EXE, .MCP, .SUB, .RES, .WWW, .UTL, .PRL),
+  #chat-history .process-step:is(.GEN, .END, .USE, .EXE, .MCP, .SUB, .RES, .WWW, .UTL, .PRL) > .process-step-header .step-badge {
+    color: var(--color-text-muted);
+    background: transparent;
+    font-weight: 400;
+  }
+
+  #chat-history .process-step .step-detail-actions.step-action-buttons {
+    display: none;
+  }
+
+  #chat-history .process-step[data-empty-gen] > .process-step-header {
+    cursor: default;
+  }
+
+  #chat-history .process-step[data-empty-gen] > .process-step-header .step-expand-icon {
+    visibility: hidden;
+  }
+</style>
+
+<script type="module">
+  import { defineChatComponent } from "/plugins/appearance-overhaul/extensions/webui/shared/chat-lifecycle.js";
+
+  // Native disclosure headers are divs with click handlers.
+  function syncDisclosure(owner) {
+    const header = owner.querySelector(":scope > :is(.process-group-header, .process-step-header)");
+    if (!header) return;
+    const expanded = owner.classList.contains("expanded");
+    if (owner.matches(".process-group")) {
+      const content = owner.querySelector(":scope > .process-group-content");
+      if (content) content.inert = !expanded;
+    }
+    if (owner.hasAttribute("data-empty-gen")) {
+      header.removeAttribute("role");
+      header.removeAttribute("tabindex");
+      header.removeAttribute("aria-expanded");
+      return;
+    }
+    header.setAttribute("role", "button");
+    header.tabIndex = 0;
+    header.setAttribute("aria-expanded", String(expanded));
+  }
+
+  function bindDisclosures({ history, signal }) {
+    const owners = ".process-group, .process-step";
+    history.querySelectorAll(owners).forEach(syncDisclosure);
+    const observer = new MutationObserver(records => {
+      const changed = new Set();
+      for (const record of records) {
+        if (record.target.matches(owners)) changed.add(record.target);
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (node.matches(owners)) changed.add(node);
+          node.querySelectorAll(owners).forEach(owner => changed.add(owner));
+        }
+        // Agent Zero can also complete a group outside the message loop.
+        if (record.attributeName === "data-group-complete" &&
+            record.target.matches(".process-group[data-group-complete]:not([data-disclosure-set])")) {
+          record.target.setAttribute("data-disclosure-set", "");
+          record.target.__setExpanded(false);
+        }
+      }
+      changed.forEach(syncDisclosure);
+    });
+    observer.observe(history, {
+      subtree: true, childList: true,
+      attributeFilter: ["class", "data-empty-gen", "data-group-complete"],
+    });
+    signal.addEventListener("abort", () => {
+      observer.disconnect();
+      history.querySelectorAll(".process-group-content").forEach(content => content.inert = false);
+      history.querySelectorAll(".process-group-header, .process-step-header").forEach(header => {
+        header.removeAttribute("role");
+        header.removeAttribute("tabindex");
+        header.removeAttribute("aria-expanded");
+      });
+    });
+
+    history.addEventListener("click", event => {
+      const header = event.target.closest(".process-group-header, .process-step-header");
+      if (!header) return;
+      if (header.parentElement.hasAttribute("data-empty-gen")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        return;
+      }
+      if (header.matches(".process-group-header")) {
+        header.parentElement.setAttribute("data-disclosure-set", "");
+      }
+    }, { capture: true, signal });
+
+    history.addEventListener("keydown", event => {
+      if (!event.target.matches(".process-group-header, .process-step-header")) return;
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat && event.target.hasAttribute("aria-expanded")) event.target.click();
+    }, { signal });
+  }
+
+  defineChatComponent("appearance-process-groups", bindDisclosures);
+</script>
+<appearance-process-groups hidden></appearance-process-groups>

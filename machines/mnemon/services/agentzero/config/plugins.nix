@@ -9,7 +9,6 @@ in
         "quick-actions"
         "accounts"
         "channels"
-        "system"
       ];
 
       # ACP is always loaded; disable sessions and direct chat through its settings.

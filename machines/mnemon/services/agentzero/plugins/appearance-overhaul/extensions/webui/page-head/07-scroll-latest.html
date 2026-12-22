@@ -1,0 +1,78 @@
+<style>
+  #chat-area-wrapper #chat-nav-buttons[data-latest] {
+    left: 50%;
+    right: auto;
+    bottom: var(--spacing-md);
+    transform: translateX(-50%);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  #chat-area-wrapper #chat-nav-buttons[data-latest="hidden"],
+  #chat-nav-buttons[data-latest] > button:not([data-scroll-latest]) {
+    display: none;
+  }
+
+  #chat-area-wrapper #chat-nav-buttons > [data-scroll-latest] {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border) !important;
+    border-radius: 50%;
+    background: var(--color-panel);
+  }
+</style>
+
+<script type="module">
+  import { defineChatComponent } from "/plugins/appearance-overhaul/extensions/webui/shared/chat-lifecycle.js";
+
+  // Keep native history restoration, tail following and window navigation.
+  function bindLatest({ history, control: button, signal }) {
+    const nav = button.parentElement;
+    const icon = button.querySelector("x-icon");
+    const title = button.title;
+    button.title = "Scroll to latest message";
+    button.setAttribute("aria-label", button.title);
+    button.setAttribute("data-scroll-latest", "");
+    icon.setAttribute("name", "arrow_downward");
+
+    function update() {
+      const distance = history.scrollHeight - history.clientHeight - history.scrollTop;
+      nav.dataset.latest = distance > 80 ? "visible" : "hidden";
+    }
+
+    // The viewport itself stays the same size as messages stream or images load.
+    const sizes = new ResizeObserver(update);
+    sizes.observe(history);
+    for (const child of history.children) sizes.observe(child);
+    const children = new MutationObserver(records => {
+      for (const record of records) {
+        for (const child of record.removedNodes) {
+          if (child.nodeType === Node.ELEMENT_NODE) sizes.unobserve(child);
+        }
+        for (const child of record.addedNodes) {
+          if (child.nodeType === Node.ELEMENT_NODE) sizes.observe(child);
+        }
+      }
+      update();
+    });
+    children.observe(history, { childList: true });
+    history.addEventListener("scroll", update, { passive: true, signal });
+    update();
+    signal.addEventListener("abort", () => {
+      children.disconnect();
+      sizes.disconnect();
+      delete nav.dataset.latest;
+      delete button.dataset.scrollLatest;
+      button.title = title;
+      button.removeAttribute("aria-label");
+      icon.setAttribute("name", "vertical_align_bottom");
+    });
+  }
+
+  defineChatComponent(
+    "appearance-scroll-latest",
+    bindLatest,
+    '#chat-nav-buttons > button[\\@click*="scrollToBottom"]',
+  );
+</script>
+<appearance-scroll-latest hidden></appearance-scroll-latest>
